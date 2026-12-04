@@ -118,7 +118,7 @@ class SyncService {
     // the first failure's own type, which callers catch.
     final reads = await Future.wait<Object>([
       if (stateStore == null)
-        Future.value(const <String, String>{})
+        Future.syncValue(const <String, String>{})
       else
         _revisions(remote),
       remote.listDirectory(notesDir),

@@ -1,4 +1,15 @@
 # todo's own additions to the fleet-wide allowlist
 # (~/src/utils/dependency-freshness.allowlist.yaml).
 
-exceptions: []
+exceptions:
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.11.1"
+    latest_known: "1.12.0"
+    reason: >-
+      material_ui 1.12.0 is the latest stable, but the git-pinned shared
+      packages todo depends on still pin 1.11.1: sync_settings_ui-v0.8.6 and
+      design_system-v0.5.1 (kuhyx/utils). pub cannot resolve both, so todo
+      stays on 1.11.1 until those packages move to 1.12.0 and are re-tagged.
+      This entry clears itself once the blocker moves.
+    blocked_by: "transitive:sync_settings_ui@0.8.6"

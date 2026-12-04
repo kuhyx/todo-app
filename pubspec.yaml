@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.110+1
+version: 1.0.111+1
 
 environment:
   sdk: ^3.12.2
@@ -92,7 +92,7 @@ dependencies:
   material_ui: 1.11.1
   # The todo MCP server (lib/mcp/): Streamable HTTP transport + tool
   # registry. Only mcp/todo_mcp.dart imports it; the app never does.
-  mcp_dart: 2.4.4
+  mcp_dart: 2.4.5
   # Hands an attached non-image file to whichever Android app opens its
   # type (FileProvider intent). Adds no permissions to the manifest.
   open_file: 4.0.0
@@ -136,7 +136,7 @@ dev_dependencies:
   # Stricter than flutter_lints -- standardized across this ecosystem's
   # Flutter apps (see project memory: all Flutter apps use
   # very_good_analysis, not flutter_lints).
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
