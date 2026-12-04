@@ -11,6 +11,7 @@ import 'package:todo/ui/note_editor_mode.dart';
 import 'package:todo/ui/note_editor_raw_field.dart';
 import 'package:todo/ui/note_editor_step_page.dart';
 import 'package:todo/ui/note_editor_wizard.dart';
+import 'package:todo/ui/note_size_formatter.dart';
 
 export 'package:todo/ui/note_editor_mode.dart';
 

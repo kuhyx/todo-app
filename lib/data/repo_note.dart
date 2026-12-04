@@ -4,6 +4,7 @@ library;
 
 import 'package:todo/data/note.dart';
 import 'package:todo/data/note_repository.dart';
+import 'package:todo/data/note_size.dart';
 import 'package:uuid/uuid.dart';
 
 /// Statuses that count as open.
@@ -61,8 +62,8 @@ int byAge(Note a, Note b) {
 /// The note to save and whether it was appended.
 typedef RepoAdd = ({Note note, bool appended});
 
-/// Appends the task to [repo]'s oldest open shared note, or builds that
-/// note; separate (`new_note`) notes are never joined.
+/// Appends the task to [repo]'s oldest open shared note it fits in (15 KB),
+/// or builds a new one; separate (`new_note`) notes are never joined.
 Future<RepoAdd> addRepoTask(
   NoteRepository repository, {
   required String repo,
@@ -76,9 +77,12 @@ Future<RepoAdd> addRepoTask(
   final section = repoSection(title, body);
   final open = (await repository.listNotes(
     filter: NoteFilter(statuses: kOpenStatuses, repo: repo),
-  )).where((n) => !isSeparateNote(n)).toList();
-  if (open.isNotEmpty) {
-    final existing = (open..sort(byAge)).first;
+  )).where((n) => !isSeparateNote(n)).toList()..sort(byAge);
+  // A note the section would push past 15 KB is full: the task goes to the
+  // next open one that fits, else starts a fresh note.
+  final fitting = open.where((n) => noteFits('${n.text}\n\n$section'));
+  if (fitting.isNotEmpty) {
+    final existing = fitting.first;
     return (
       note: existing.copyWith(
         text: '${existing.text}\n\n$section',

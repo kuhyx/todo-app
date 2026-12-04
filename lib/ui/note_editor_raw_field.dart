@@ -5,6 +5,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A full-height plain-text field for the note's assembled Markdown.
@@ -14,6 +15,7 @@ class NoteEditorRawField extends StatelessWidget {
     required this.controller,
     required this.autofocus,
     required this.onChanged,
+    this.sizeGuard,
     super.key,
   });
 
@@ -22,6 +24,9 @@ class NoteEditorRawField extends StatelessWidget {
 
   /// Whether the field takes focus on first build.
   final bool autofocus;
+
+  /// Refuses edits past the note cap (`NoteSizeFormatter`); null: no cap.
+  final TextInputFormatter? sizeGuard;
 
   /// Called on every keystroke.
   final VoidCallback onChanged;
@@ -46,6 +51,7 @@ class NoteEditorRawField extends StatelessWidget {
           style: Theme.of(context).textTheme.bodyLarge,
           // No hint: the cursor in an empty full-height box says "type".
           decoration: const InputDecoration(border: InputBorder.none),
+          inputFormatters: [?sizeGuard],
           onChanged: (_) => onChanged(),
         ),
       ),

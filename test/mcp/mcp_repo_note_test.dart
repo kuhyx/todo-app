@@ -60,6 +60,26 @@ void main() {
     expect(idIn(next), isNot(first));
   });
 
+  test('a task over 15 KB is refused; a full note gets no more', () async {
+    final big = 'x' * (15 * 1024 - 200);
+    final refused = await h.refused(c, 'add_task', {
+      'repo': _repo,
+      'title': 'Huge',
+      'body': '$big$big',
+    });
+    expect(refused, contains('body: task is over 15 KB'));
+    final first = idIn(
+      await h.call(c, 'add_task', {'repo': _repo, 'title': 'A', 'body': big}),
+    );
+    final next = await h.call(c, 'add_task', {
+      'repo': _repo,
+      'title': 'B',
+      'body': 'b' * 300,
+    });
+    expect(next, startsWith('added '));
+    expect(idIn(next), isNot(first));
+  });
+
   test('the tool text tells agents about the single note', () async {
     final tools = (await c.listTools()).tools;
     final add = tools.singleWhere((t) => t.name == 'add_task');

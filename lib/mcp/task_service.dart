@@ -5,6 +5,7 @@ import 'package:todo/cli/cli_session.dart';
 import 'package:todo/cli/note_lookup.dart';
 import 'package:todo/data/note.dart';
 import 'package:todo/data/note_repository.dart';
+import 'package:todo/data/note_size.dart';
 import 'package:todo/data/repo_note.dart';
 import 'package:todo/mcp/board_client.dart';
 import 'package:todo/mcp/task_split.dart';
@@ -89,6 +90,10 @@ class TaskService {
     final a = _Args(args);
     final repo = a.repo(required: true)!;
     final title = a.required('title');
+    final body = a.optional('body') ?? '';
+    if (!noteFits('${separateNoteTitle(repo, title)}\n\n## $title\n$body')) {
+      throw const FormatException('body: task is over 15 KB, shorten it');
+    }
     await _pull();
     if (a.flag('new_note')) {
       return await addSplit(
@@ -97,7 +102,7 @@ class TaskService {
         _save,
         repo: repo,
         title: title,
-        body: a.optional('body') ?? '',
+        body: body,
         doneCheck: a.optional('done_check'),
         priority: a.priority() ?? Priority.medium,
       );
@@ -106,7 +111,7 @@ class TaskService {
       _session.repository,
       repo: repo,
       title: title,
-      body: a.optional('body') ?? '',
+      body: body,
       doneCheck: a.optional('done_check'),
       priority: a.priority() ?? Priority.medium,
       by: 'claude',
@@ -158,10 +163,14 @@ class TaskService {
     final body = a.has('body')
         ? (a.optional('body') ?? '')
         : lines.skip(1).join('\n').trimLeft();
+    final text = body.isEmpty ? title : '$title\n\n$body';
+    if (!noteFits(text) && noteBytes(text) > noteBytes(note.text)) {
+      throw const FormatException('body: note is over 15 KB, shorten it');
+    }
     final reopened = status != null && note.status == Status.done;
     return await _save(
       note.copyWith(
-        text: body.isEmpty ? title : '$title\n\n$body',
+        text: text,
         priority: a.priority(),
         status: status,
         repo: a.repo(),

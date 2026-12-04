@@ -18,10 +18,18 @@ extension _NoteEditorViews on _NoteEditorState {
     },
   );
 
+  /// Refuses typing past the 15 KB note cap, with a cue saying why.
+  NoteSizeFormatter _sizeGuard() => NoteSizeFormatter(
+    _doc.currentText,
+    onRefused: () =>
+        showCue(context, Icons.data_usage, 'Note is at 15 KB', error: true),
+  );
+
   /// The raw field, wired to this editor's body controller.
   Widget _rawField() => NoteEditorRawField(
     controller: _doc.body,
     autofocus: widget.autofocus,
+    sizeGuard: _sizeGuard(),
     onChanged: () {
       _retemplateDraft();
       _emit();
@@ -57,6 +65,7 @@ extension _NoteEditorViews on _NoteEditorState {
       index: idx,
       total: sections.length,
       autofocus: widget.autofocus,
+      sizeGuard: _sizeGuard(),
       onGoToStep: _goToStep,
       onExit: _exitGuided,
       onChanged: _onStepFieldChanged,

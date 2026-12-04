@@ -12,6 +12,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/note_template.dart';
@@ -30,6 +31,7 @@ class NoteEditorStepPage extends StatelessWidget {
     required this.onChanged,
     required this.onGoToStep,
     required this.onExit,
+    this.sizeGuard,
     super.key,
   });
 
@@ -47,6 +49,9 @@ class NoteEditorStepPage extends StatelessWidget {
 
   /// Whether the input should take focus on first build.
   final bool autofocus;
+
+  /// Refuses edits past the note cap (`NoteSizeFormatter`); null: no cap.
+  final TextInputFormatter? sizeGuard;
 
   /// Called on every keystroke so the editor can re-emit the assembled text.
   final VoidCallback onChanged;
@@ -128,6 +133,7 @@ class NoteEditorStepPage extends StatelessWidget {
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
+              inputFormatters: [?sizeGuard],
               onChanged: (_) => onChanged(),
             ),
           ),
