@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.111+1
+version: 1.0.112+1
 
 environment:
   sdk: ^3.12.2
@@ -84,7 +84,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.2
+      ref: kuhy-credit-v0.3.4
       path: kuhy_credit/flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; the shared UI
   # packages (design_system, sync_settings_ui) sit on material_ui, so the app

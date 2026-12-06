@@ -13,3 +13,15 @@ exceptions:
       stays on 1.11.1 until those packages move to 1.12.0 and are re-tagged.
       This entry clears itself once the blocker moves.
     blocked_by: "transitive:sync_settings_ui@0.8.6"
+  - ecosystem: gittag
+    package: sync_settings_ui
+    pinned: "0.8.6"
+    latest_known: "0.8.7"
+    reason: >-
+      sync_settings_ui v0.8.7 exists but cannot be used yet: it declares
+      material_ui 1.12.0, while design_system-v0.5.1 (the newest tag) and
+      github_device_auth-v0.5.1 (transitive git deps) still pin material_ui
+      1.11.1. Verified: with v0.8.7 pinned, flutter pub get fails with the
+      same material_ui conflict. todo stays on v0.8.6 until design_system
+      and github_device_auth move to 1.12.0 and are re-tagged in kuhyx/utils.
+    blocked_by: "transitive:design_system@0.5.1"
