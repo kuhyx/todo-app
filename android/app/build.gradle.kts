@@ -53,6 +53,13 @@ android {
         }
     }
 
+    // lintVital loads a second Kotlin compiler into the gradle daemon and
+    // OOMs its metaspace under the deploy's lean JVM (scripts/deploy.sh);
+    // the staged phone build already skipped it. Lint is advisory here.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // Falls back to the debug key only when key.properties is absent

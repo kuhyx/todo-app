@@ -44,6 +44,19 @@ readonly CAPPED="${HOME}/.claude/scripts/capped.sh"
 readonly WEB_VERSION_JSON="/opt/todo/web/version.json"
 readonly KEY_PROPS="$ROOT/android/key.properties"
 readonly SHARED_KEY_PROPS="${HOME}/.android/release/key.properties"
+# The phone build's gradle JVM. ~/.gradle/gradle.properties (-Xmx5120m,
+# parallel, 5 workers) overrides android/gradle.properties, and only -D
+# properties beat it. With those the cold release build peaked at 4.9 GiB anon
+# and was OOM-killed at the 4 GiB cap (2026-12-06); with these, plus the Dart
+# compile ordered first (android/build.gradle.kts), it peaks at ~2.2 GiB.
+# 1 GiB of heap is R8's floor: at 768m it thrashed in GC for 15 minutes.
+# 256m direct memory: mergeReleaseNativeDebugMetadata failed at 64m.
+readonly PHONE_JVMARGS="-Xmx1g -XX:MaxMetaspaceSize=384m -XX:ReservedCodeCacheSize=64m\
+ -XX:MaxDirectMemorySize=256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1\
+ -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -Xss512k"
+# gradlew splits GRADLE_OPTS with xargs, which honours the inner quotes.
+readonly PHONE_GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.parallel=false\
+ -Dorg.gradle.workers.max=1 -Dorg.gradle.jvmargs=\"$PHONE_JVMARGS\""
 
 # systemd units and Ship do not source ~/.zshenv; phone_deploy needs the SDK
 # for its apksigner check.
@@ -162,7 +175,7 @@ deploy_phone() {
             # the build died with "Terminated" and exit 34. Give the phone
             # build its own runtime cap.
             PHONE_LEASE_OWNER="${PHONE_LEASE_OWNER:-deploy:$$}" ADB_SERIAL="$SERIAL" \
-                CAP_RUNTIME_SEC="${PHONE_RUNTIME_SEC:-1800}" \
+                GRADLE_OPTS="$PHONE_GRADLE_OPTS" CAP_RUNTIME_SEC="${PHONE_RUNTIME_SEC:-1800}" \
                 heavy "$PHONE_DEPLOY" "$ROOT" --release || rc=$?
             ((rc == 48 && ++tries <= 30)) || break
             say phone "machine busy, retrying in 30 s ($tries/30)"
