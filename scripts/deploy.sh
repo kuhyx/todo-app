@@ -44,19 +44,19 @@ readonly CAPPED="${HOME}/.claude/scripts/capped.sh"
 readonly WEB_VERSION_JSON="/opt/todo/web/version.json"
 readonly KEY_PROPS="$ROOT/android/key.properties"
 readonly SHARED_KEY_PROPS="${HOME}/.android/release/key.properties"
-# The phone build's gradle JVM. ~/.gradle/gradle.properties (-Xmx5120m,
-# parallel, 5 workers) overrides android/gradle.properties, and only -D
-# properties beat it. With those the cold release build peaked at 4.9 GiB anon
-# and was OOM-killed at the 4 GiB cap (2026-12-06); with these, plus the Dart
-# compile ordered first (android/build.gradle.kts), it peaks at ~2.2 GiB.
-# 1 GiB of heap is R8's floor: at 768m it thrashed in GC for 15 minutes.
-# 256m direct memory: mergeReleaseNativeDebugMetadata failed at 64m.
-readonly PHONE_JVMARGS="-Xmx1g -XX:MaxMetaspaceSize=384m -XX:ReservedCodeCacheSize=64m\
- -XX:MaxDirectMemorySize=256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1\
- -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -Xss512k"
-# gradlew splits GRADLE_OPTS with xargs, which honours the inner quotes.
-readonly PHONE_GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.parallel=false\
- -Dorg.gradle.workers.max=1 -Dorg.gradle.jvmargs=\"$PHONE_JVMARGS\""
+# The phone build runs phone_deploy's staged path (prep, aot, assemble,
+# install; ~/.claude/scripts/lib/phone_deploy_stages.sh): the Dart compile alone
+# in its own capped scope, then the Android build in the shared warm gradle
+# daemon (its own capped unit, idle-stop after 30 min), whose JVM, plugins and
+# configuration cache stay warm between deploys. A one-shot `flutter build apk`
+# started a cold gradle each time (~85 s of setup under load) and put the build
+# number into the Dart defines, so even an unchanged app recompiled its Dart.
+# ~/.gradle/gradle.properties (parallel, 5 workers) overrides
+# android/gradle.properties and only -D properties beat it: one worker keeps
+# the peak down. No org.gradle.daemon / jvmargs here: the warm daemon's starter
+# inherits GRADLE_OPTS, and daemon=false would make it single-use.
+readonly PHONE_GRADLE_OPTS="-Dorg.gradle.parallel=false -Dorg.gradle.workers.max=1"
+readonly PHONE_STAGES="prep aot assemble install"
 
 # systemd units and Ship do not source ~/.zshenv; phone_deploy needs the SDK
 # for its apksigner check.
@@ -166,22 +166,25 @@ deploy_phone() {
         # Outside a Claude session each phone_lease call would name its own
         # pid as owner, so phone_deploy's launch step blocked on the lease its
         # own install step took (exit 35). One owner for the whole run.
-        # Exit 48 = load too high right now; wait it out (up to 15 min).
-        local tries=0
-        while :; do
-            rc=0
-            # capped.sh kills a Claude-session job at CAP_RUNTIME_SEC (default
-            # 60 s): a cold `flutter build apk --release` runs past that, so
-            # the build died with "Terminated" and exit 34. Give the phone
-            # build its own runtime cap.
-            PHONE_LEASE_OWNER="${PHONE_LEASE_OWNER:-deploy:$$}" ADB_SERIAL="$SERIAL" \
-                GRADLE_OPTS="$PHONE_GRADLE_OPTS" CAP_RUNTIME_SEC="${PHONE_RUNTIME_SEC:-1800}" \
-                heavy "$PHONE_DEPLOY" "$ROOT" --release || rc=$?
-            ((rc == 48 && ++tries <= 30)) || break
-            say phone "machine busy, retrying in 30 s ($tries/30)"
-            sleep 30
+        # Exit 48 (load too high, older phone_deploy) or 75 (build queue
+        # full): wait and rerun the same stage, up to 15 min.
+        local stage tries=0
+        for stage in $PHONE_STAGES; do
+            while :; do
+                rc=0
+                # capped.sh kills a Claude-session job at CAP_RUNTIME_SEC
+                # (default 60 s): a cold Dart compile runs past that, so the
+                # phone build gets its own runtime cap.
+                PHONE_LEASE_OWNER="${PHONE_LEASE_OWNER:-deploy:$$}" ADB_SERIAL="$SERIAL" \
+                    GRADLE_OPTS="$PHONE_GRADLE_OPTS" CAP_RUNTIME_SEC="${PHONE_RUNTIME_SEC:-1800}" \
+                    heavy "$PHONE_DEPLOY" "$ROOT" --release --stage "$stage" || rc=$?
+                if ! ((rc == 48 || rc == 75)) || ((++tries > 30)); then break; fi
+                say phone "machine busy at stage $stage, retrying in 30 s ($tries/30)"
+                sleep 30
+            done
+            ((rc == 0)) || break
         done
-        ((rc == 0)) || { fail phone "phone_deploy.sh exited $rc (see its exit-code table)"; return; }
+        ((rc == 0)) || { fail phone "phone_deploy.sh --stage $stage exited $rc (see its exit-code table)"; return; }
     fi
     phone_health "$want"
 }

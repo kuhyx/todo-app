@@ -54,8 +54,8 @@ android {
     }
 
     // lintVital loads a second Kotlin compiler into the gradle daemon and
-    // OOMs its metaspace under the deploy's lean JVM (scripts/deploy.sh);
-    // the staged phone build already skipped it. Lint is advisory here.
+    // OOMs its metaspace under a lean deploy JVM (phone_deploy's warm daemon,
+    // 384m metaspace); its staged build skips it anyway. Lint is advisory here.
     lint {
         checkReleaseBuilds = false
     }

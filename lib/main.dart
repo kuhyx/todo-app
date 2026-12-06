@@ -5,6 +5,7 @@ import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show AppErrors, AppErrorsConfig, AppErrorsRouteObserver, installAppErrors;
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:todo/analytics/analytics_service.dart';
 import 'package:todo/attachments/image_store.dart';
 import 'package:todo/attachments/image_store_scope.dart';
@@ -19,17 +20,20 @@ import 'package:todo/ui/text_free_localizations.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Every error and every wait over 1 s goes to the PC's app-errors ingest,
-  // which files a board ticket (kuhyx/utils DOCS-app-errors.md). The release
-  // build passes the versionCode and name as dart-defines (release-apk.yml).
+  // which files a board ticket (kuhyx/utils DOCS-app-errors.md). CI passes the
+  // versionCode and name as dart-defines (release-apk.yml); a local deploy
+  // does not, so its Dart build stays the same across deploys and is reused,
+  // and the installed package supplies them instead.
   final errors = await installAppErrors(
-    const AppErrorsConfig(
+    AppErrorsConfig(
       app: 'todo',
       repo: 'kuhyx/todo-app',
       package: 'todo',
-      // 0 unless the build passes --dart-define=APP_BUILD.
+      // 0 without --dart-define=APP_BUILD: installAppErrors then reads the
+      // installed versionCode.
       // ignore: avoid_redundant_argument_values
-      build: int.fromEnvironment('APP_BUILD'),
-      version: String.fromEnvironment('APP_VERSION'),
+      build: const int.fromEnvironment('APP_BUILD'),
+      version: await _appVersion(),
     ),
   );
   installFrameStats();
@@ -56,6 +60,18 @@ Future<void> main() async {
       errors: errors,
     ),
   );
+}
+
+/// The `APP_VERSION` define, else the installed package's version name; null
+/// when neither is readable (a report then just lacks it).
+Future<String?> _appVersion() async {
+  const defined = String.fromEnvironment('APP_VERSION');
+  if (defined.isNotEmpty) return defined;
+  try {
+    return (await PackageInfo.fromPlatform()).version;
+  } on Object {
+    return null;
+  }
 }
 
 /// Root widget. Holds the single [NoteRepository] instance and hands it

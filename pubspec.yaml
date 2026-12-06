@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.114+1
+version: 1.0.115+1
 
 environment:
   sdk: ^3.12.2
@@ -93,6 +93,10 @@ dependencies:
   # The todo MCP server (lib/mcp/): Streamable HTTP transport + tool
   # registry. Only mcp/todo_mcp.dart imports it; the app never does.
   mcp_dart: 2.4.5
+  # The installed version name for error reports when the build passes no
+  # APP_VERSION define (a local deploy; see lib/main.dart). Already in the
+  # tree through crdt_sync_flutter, pinned to the same version.
+  package_info_plus: 10.2.2
   # Hands an attached non-image file to whichever Android app opens its
   # type (FileProvider intent). Adds no permissions to the manifest.
   open_file: 4.0.0
