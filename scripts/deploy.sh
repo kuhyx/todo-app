@@ -157,7 +157,12 @@ deploy_phone() {
         local tries=0
         while :; do
             rc=0
+            # capped.sh kills a Claude-session job at CAP_RUNTIME_SEC (default
+            # 60 s): a cold `flutter build apk --release` runs past that, so
+            # the build died with "Terminated" and exit 34. Give the phone
+            # build its own runtime cap.
             PHONE_LEASE_OWNER="${PHONE_LEASE_OWNER:-deploy:$$}" ADB_SERIAL="$SERIAL" \
+                CAP_RUNTIME_SEC="${PHONE_RUNTIME_SEC:-1800}" \
                 heavy "$PHONE_DEPLOY" "$ROOT" --release || rc=$?
             ((rc == 48 && ++tries <= 30)) || break
             say phone "machine busy, retrying in 30 s ($tries/30)"
