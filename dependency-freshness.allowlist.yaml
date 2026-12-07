@@ -25,3 +25,13 @@ exceptions:
       same material_ui conflict. todo stays on v0.8.6 until design_system
       and github_device_auth move to 1.12.0 and are re-tagged in kuhyx/utils.
     blocked_by: "transitive:design_system@0.5.1"
+  - ecosystem: pub
+    package: file_picker
+    pinned: "13.4.1"
+    latest_known: "13.5.0"
+    reason: >-
+      file_picker 13.5.0 is the latest stable, but the git-pinned shared
+      package sync_settings_ui-v0.8.6 requires file_picker 13.4.1. pub cannot
+      resolve both, so todo stays on 13.4.1 until sync_settings_ui moves to a
+      version compatible with 13.5.0 and is re-tagged.
+    blocked_by: "transitive:sync_settings_ui@0.8.6"
