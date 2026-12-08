@@ -3,6 +3,8 @@
          debug/profile manifests, so without it release builds silently
          lose all network access. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- External storage so the Markdown backup survives an uninstall/reinstall. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
     <application
         android:label="Todo"
         android:name="${applicationName}"

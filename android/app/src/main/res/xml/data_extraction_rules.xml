@@ -4,13 +4,13 @@
 
   Empty <cloud-backup> and <device-transfer> elements mean "back up the default
   set": the app's files dir (which holds the local CRDT DB, todo.db), the
-  databases dir, and shared_prefs (which holds the GitHub sync settings + token).
+  databases dir, and shared_prefs (which holds the GitHub sync settings, minus
+  the token).
 
-  Backing up shared_prefs is intentional: it lets a reinstall restore the sync
-  configuration too, so recovery is zero-touch (no re-auth). The token is a
-  narrowly-scoped, contents-only PAT for the single private sync repo, stored in
-  the user's own Google backup. Auto-sync (the app's primary durability path)
-  still covers device loss; this is the secondary, OS-level safety net.
+  shared_prefs is backed up so sync configuration (owner/repo/clientId) survives
+  a reinstall, but the token lives in the Android Keystore and does not survive
+  an uninstall — a reinstall re-authenticates. The Markdown backup lives in
+  external storage (/sdcard/Todo/backup.md) and survives independently.
 -->
 <data-extraction-rules>
     <cloud-backup />

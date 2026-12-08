@@ -40,6 +40,15 @@ class LocalBackup {
 
   Timer? _timer;
 
+  Future<void> _gate = Future.value();
+
+  /// Holds every export until [recovery] finishes. A fresh install must read
+  /// the surviving backup (which may first need the storage permission) before
+  /// anything is written, or the empty new store would replace it.
+  void holdWritesUntil(Future<void> recovery) {
+    _gate = recovery.catchError((Object _) {});
+  }
+
   /// Schedules a debounced backup write. Repeated calls reset the timer, so a
   /// burst of writes collapses to one export of the latest snapshot. A zero
   /// [debounce] exports immediately (and schedules no timer).
@@ -54,8 +63,17 @@ class LocalBackup {
 
   /// Pulls the latest notes and writes the Markdown backup. Returned so tests
   /// (and a zero-debounce caller) can await the write.
+  ///
+  /// Never replaces a backup that holds notes with an export of zero notes: an
+  /// empty store is what a fresh install looks like, and the surviving file is
+  /// then the only copy of the user's data.
   Future<void> _export() async {
+    await _gate;
     final notes = await fetch();
+    if (notes.isEmpty) {
+      final existing = await reader();
+      if (existing != null && NotesMarkdown.parse(existing).isNotEmpty) return;
+    }
     await writer(NotesMarkdown.export(notes));
   }
 

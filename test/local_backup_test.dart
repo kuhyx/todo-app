@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo/data/note.dart';
@@ -13,6 +15,58 @@ void main() {
     createdAt: DateTime(2026, 6, 15),
     updatedAt: DateTime(2026, 6, 15),
   );
+
+  group('fresh install', () {
+    test(
+      'an empty export never overwrites a backup that holds notes',
+      () async {
+        final existing = NotesMarkdown.export([note('a', '# keep me')]);
+        String? written;
+        final backup = LocalBackup(
+          fetch: () async => const [],
+          reader: () async => existing,
+          writer: (md) async => written = md,
+          debounce: Duration.zero,
+        )..schedule();
+        await Future<void>.delayed(Duration.zero);
+        expect(written, isNull);
+        backup.dispose();
+      },
+    );
+
+    test('an empty export still writes when the backup is empty', () async {
+      String? written;
+      final backup = LocalBackup(
+        fetch: () async => const [],
+        reader: () async => NotesMarkdown.export(const []),
+        writer: (md) async => written = md,
+        debounce: Duration.zero,
+      )..schedule();
+      await Future<void>.delayed(Duration.zero);
+      expect(written, NotesMarkdown.export(const []));
+      backup.dispose();
+    });
+
+    test('writes wait for recovery to finish', () async {
+      final recovery = Completer<void>();
+      String? written;
+      final backup =
+          LocalBackup(
+              fetch: () async => [note('a', '# A')],
+              reader: () async => null,
+              writer: (md) async => written = md,
+              debounce: Duration.zero,
+            )
+            ..holdWritesUntil(recovery.future)
+            ..schedule();
+      await Future<void>.delayed(Duration.zero);
+      expect(written, isNull);
+      recovery.complete();
+      await Future<void>.delayed(Duration.zero);
+      expect(written, contains('# A'));
+      backup.dispose();
+    });
+  });
 
   group('schedule', () {
     test('zero debounce fetches and writes the markdown immediately', () {

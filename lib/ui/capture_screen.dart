@@ -101,7 +101,9 @@ class _CaptureScreenState extends State<CaptureScreen>
     // Recover from the local backup first (covers an empty DB after a wipe),
     // then keep the backup current as notes change. The change tick is O(1) per
     // write; the backup pulls the notes itself only when its debounce fires.
-    unawaited(_recoverFromBackup());
+    final recovery = _recoverFromBackup();
+    _localBackup.holdWritesUntil(recovery);
+    unawaited(recovery);
     _changesSub = widget.repository.changes.listen(
       (_) => _localBackup.schedule(),
     );
