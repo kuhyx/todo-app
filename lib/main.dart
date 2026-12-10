@@ -14,6 +14,7 @@ import 'package:todo/data/note_repository.dart';
 import 'package:todo/data/repository_factory.dart';
 import 'package:todo/frame_stats.dart';
 import 'package:todo/sync/firebase_client.dart' show openFirebase;
+import 'package:todo/sync/login_mirror_setup.dart' show setUpLoginMirror;
 import 'package:todo/ui/capture_screen.dart';
 import 'package:todo/ui/text_free_localizations.dart';
 
@@ -37,6 +38,11 @@ Future<void> main() async {
     ),
   );
   installFrameStats();
+
+  // Restore the mirrored sync login (on shared storage) before opening the
+  // note store, so a reinstall comes back signed in with the passphrase and
+  // nothing re-typed. Never throws; off Android returns disabled immediately.
+  await setUpLoginMirror();
 
   // Where the log lives, and whether a legacy sqlite DB needs importing, is
   // platform-specific and resolved by a conditional import: `dart:io` cannot be

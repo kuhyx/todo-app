@@ -4,15 +4,12 @@
 exceptions:
   - ecosystem: pub
     package: material_ui
-    pinned: "1.11.1"
-    latest_known: "1.12.0"
+    pinned: "1.13.0"
+    latest_known: "1.13.0"
     reason: >-
-      material_ui 1.12.0 is the latest stable, but the git-pinned shared
-      packages todo depends on still pin 1.11.1: sync_settings_ui-v0.8.6 and
-      design_system-v0.5.1 (kuhyx/utils). pub cannot resolve both, so todo
-      stays on 1.11.1 until those packages move to 1.12.0 and are re-tagged.
-      This entry clears itself once the blocker moves.
-    blocked_by: "transitive:sync_settings_ui@0.8.6"
+      crdt_sync_flutter-v0.10.0 needs material_ui 1.13.0 but design_system-v0.5.1 (newest tag) and sync_settings_ui-v0.8.6 pin 1.11.1 exactly, so pub only resolves with a dependency override to 1.13.0 until those are re-released.
+    blocked_by: "git:kuhyx/utils design_system-v0.5.1 pins material_ui 1.11.1"
+    expires: "2027-03-01"
   - ecosystem: gittag
     package: sync_settings_ui
     pinned: "0.8.6"
@@ -35,3 +32,13 @@ exceptions:
       resolve both, so todo stays on 13.4.1 until sync_settings_ui moves to a
       version compatible with 13.5.0 and is re-tagged.
     blocked_by: "transitive:sync_settings_ui@0.8.6"
+  - ecosystem: pub
+    package: uuid
+    pinned: "4.6.0"
+    latest_known: "4.7.0"
+    reason: >-
+      uuid 4.7.0 is the latest stable, but the git-pinned crdt_sync_flutter-v0.10.0
+      (newest tag) pins uuid 4.6.0 exactly. Verified: with uuid 4.7.0 pinned,
+      flutter pub get fails ("crdt_sync_flutter depends on uuid 4.6.0"). todo
+      stays on 4.6.0 until crdt_sync_flutter is re-tagged with uuid 4.7.0.
+    blocked_by: "transitive:crdt_sync_flutter@0.10.0"

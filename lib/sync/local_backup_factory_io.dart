@@ -36,17 +36,14 @@ LocalBackup createLocalBackup(NoteRepository repository) {
     return File('${dir.path}/BACKLOG.md');
   }
 
-  // One permission request per process, shared by the reader and the writer
-  // so the first launch asks once and every file access waits for the answer.
-  Future<bool>? requesting;
+  // Only checks the grant, never asks: the single All files prompt is
+  // setUpLoginMirror's (asked-once flag in the keystore, awaited at startup
+  // before this backup is built). Asking here too re-opened Settings on every
+  // launch while access stayed refused.
   Future<bool> hasExternalAccess() async {
     if (!Platform.isAndroid) return false;
     try {
-      if (await Permission.manageExternalStorage.isGranted) return true;
-      requesting ??= Permission.manageExternalStorage.request().then(
-        (status) => status.isGranted,
-      );
-      return await requesting!;
+      return await Permission.manageExternalStorage.isGranted;
     } on Exception {
       return false;
     }
@@ -66,8 +63,7 @@ LocalBackup createLocalBackup(NoteRepository repository) {
   return LocalBackup(
     fetch: repository.listNotes,
     reader: () async {
-      // Wait for the all-files grant first: before it exists the backup is
-      // invisible, and reading "nothing" would let recovery give up.
+      // Without the all-files grant the external backup is invisible.
       if (await hasExternalAccess()) {
         try {
           final ext = File(externalPath);

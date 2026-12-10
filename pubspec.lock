@@ -118,11 +118,11 @@ packages:
     dependency: "direct main"
     description:
       path: crdt_sync_flutter
-      ref: "crdt_sync_flutter-v0.9.2"
-      resolved-ref: "41af57870207f80a5bf571f15544a08fddcbe7bf"
+      ref: "crdt_sync_flutter-v0.10.0"
+      resolved-ref: e3ef35a05088d33f5e0a0a09fa1c23674faf4f2c
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.9.2"
+    version: "0.10.0"
   cross_file:
     dependency: transitive
     description:
@@ -664,10 +664,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: a6b19012df437a356cbc01f8ea22a105e07194c47c9a6009da0032a0ce35c4ab
+      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.1"
+    version: "1.13.0"
   mcp_dart:
     dependency: "direct main"
     description:
