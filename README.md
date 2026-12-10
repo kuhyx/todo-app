@@ -42,6 +42,20 @@ The tool gives back three codes.
 `test/cli/` holds the tests for that code.
 `--help` lists each flag.
 
+## You keep your notes and sign-in after an `uninstall`
+
+The app saves a `Markdown` copy of your notes in `/sdcard/Todo`.
+An `uninstall` leaves that copy on the phone.
+The next install reads the notes back from it.
+`syncLoginMirror` saves your sign-in in `/sdcard/kuhy-sync/login.json`.
+It saves the `Firebase` key and the `E2E` word there.
+The app needs `All files access` to use that file.
+The app asks you for it once.
+You can grant it by hand with `adb shell appops set PACKAGE MANAGE_EXTERNAL_STORAGE allow`.
+Those files hold plain text, so any app with `All files access` can read them.
+A `PC` that holds the phone can read them too.
+You stop the copy when you set `LoginMirror.directory = null` in `lib/main.dart`.
+
 ## You can drive the app on your phone
 
 `android_ui` lets you tap and type on the phone.
