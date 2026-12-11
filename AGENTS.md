@@ -45,9 +45,9 @@ and sync peer-to-peer through a GitHub repo used as dumb storage.
 - Sync smoke test (hits real GitHub, needs a token): `dart run tool/sync_smoke.dart`.
 - MCP server (`lib/mcp/`, :8735): tests `flutter test test/mcp/`, deploy `mcp/install.sh`; see `mcp/README.md`.
 - run: `./run.sh` (desktop; mobile: `flutter run`)
-- test: `flutter test --reporter=compact --concurrency=8`
+- test: `scripts/test_suite.sh` (the suite as 4 back-to-back `flutter test` calls so no call holds a build slot near 60 s; one call took 65 s on a busy host)
 - test-changed: `scripts/test_changed.sh`
-- test-timed: `scripts/test_timed.sh` (prints the suite's seconds, fails at 60 s; the gate cuts a step at 60 s)
+- test-timed: `scripts/test_timed.sh` (same as test; prints each call's hold seconds, fails when one holds 60 s; the gate cuts a step at 60 s)
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
@@ -148,9 +148,11 @@ rest of the wrapper one request at a time. BACKLOG.md rewrites links to
 ## Testing
 
 - **The suite must stay quick and fully green.** It is currently **604 tests at
-  100% line coverage** (3305 lines), 34 to 38s on this machine with
-  `--concurrency=8` (the build-lock shim picks 4 when you name none, and that
-  took 50 to 62s on a busy host; unbounded concurrency under `capped.sh`'s 4 GiB gets its
+  100% line coverage** (3305 lines), 844 tests. Run it with
+  `scripts/test_suite.sh`: 4 back-to-back `flutter test` calls of file lists (--no-pub --no-test-assets) of 11 to 19s
+  each on a busy host (one call took 65 to 70s there, over the 60s build-slot
+  cut; `--total-shards` splits test cases, so each part still loaded every file and held 45 to 75s; the build-lock shim picks 4 wide when you
+  name none; unbounded concurrency under `capped.sh`'s 4 GiB gets its
   test processes SIGTERMed while the wrapper still exits 0 — check the last
   line says "All tests passed"). Don't regress either.
   (The "~5s" figure this file used to quote had drifted well before the port

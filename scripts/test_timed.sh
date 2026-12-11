@@ -1,14 +1,13 @@
 #!/bin/bash
-# Time the full test suite and print the seconds. Fails when it takes 60 s or
-# more, the cut the gate applies to a step with no activity.
-# Where the time goes: the suite is 138 s of work over 128 test files. The
-# build-lock shim runs `flutter test` four files wide unless the caller names
-# a width, which took 50 to 62 s on a busy host. Eight wide takes about 32 s,
-# sixteen about 29 s. Merging files into one aggregate was slower.
+# Time the full test suite and print the seconds per call. Fails when a call
+# takes 60 s or more, the cut the gate applies to a step with no activity.
+# Where the time goes: the suite is ~180 CPU-seconds over 129 test files with
+# no hot spot (compile + flutter_tester start-up + the tests). One `flutter test`
+# took 24 to 29 s on an idle host and 65 to 70 s on a busy one (the build-lock
+# shim runs it at nice 39), so test_suite.sh runs it as four calls, each a
+# quarter of the files. Tried and worse: all shards at once (100 s, they fight for
+# cores), `--total-shards` (splits test cases: every part still loads all 129
+# files, 45 to 75 s each), one aggregate file (serial), --no-track-widget-creation.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-start=$(date +%s)
-flutter test --reporter=compact --concurrency=8 "$@"
-secs=$(( $(date +%s) - start ))
-echo "test suite: ${secs}s (limit 60s)"
-[[ $secs -lt 60 ]]
+exec scripts/test_suite.sh "$@"

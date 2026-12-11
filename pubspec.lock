@@ -487,10 +487,10 @@ packages:
     dependency: "direct main"
     description:
       name: idb_shim
-      sha256: "44f89bcbb253ac60c91d1827987c3f5967a3bccb89a0187c837f926e83ca1baa"
+      sha256: "34b1edf881c8a4564da6648ff307f11e2b3e643b2fa52898f9374520a8d943f4"
       url: "https://pub.dev"
     source: hosted
-    version: "2.11.4"
+    version: "2.11.4+1"
   image:
     dependency: "direct main"
     description:

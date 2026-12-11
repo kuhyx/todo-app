@@ -42,3 +42,14 @@ exceptions:
       flutter pub get fails ("crdt_sync_flutter depends on uuid 4.6.0"). todo
       stays on 4.6.0 until crdt_sync_flutter is re-tagged with uuid 4.7.0.
     blocked_by: "transitive:crdt_sync_flutter@0.10.0"
+  - ecosystem: pub
+    package: http
+    pinned: "1.6.0"
+    latest_known: "1.7.0"
+    reason: >-
+      http 1.7.0 is the latest stable, but the git-pinned
+      github_device_auth-v0.5.1 depends on http 1.6.0 exactly. Verified: with
+      http 1.7.0 pinned, flutter pub get fails ("github_device_auth depends on
+      http 1.6.0"). todo stays on 1.6.0 until github_device_auth is re-tagged
+      in kuhyx/utils with http 1.7.0.
+    blocked_by: "transitive:github_device_auth@0.5.1"
