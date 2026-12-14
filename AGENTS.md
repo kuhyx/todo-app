@@ -46,6 +46,7 @@ and sync peer-to-peer through a GitHub repo used as dumb storage.
 - MCP server (`lib/mcp/`, :8735): tests `flutter test test/mcp/`, deploy `mcp/install.sh`; see `mcp/README.md`.
 - run: `./run.sh` (desktop; mobile: `flutter run`)
 - test: `scripts/test_suite.sh` (the suite as 4 back-to-back `flutter test` calls so no call holds a build slot near 60 s; one call took 65 s on a busy host)
+- gate-steps: `scripts/gate_steps.sh` (prints the suite as 10 `TEST_PART=k scripts/test_suite.sh` commands, one per line; the no-limit runner runs each as its own 60 s gate step: all parts as one step took 112 s on a busy host and were cut at 60 s)
 - test-changed: `scripts/test_changed.sh`
 - test-timed: `scripts/test_timed.sh` (same as test; prints each call's hold seconds, fails when one holds 60 s; the gate cuts a step at 60 s)
 - lint: n/a: dropped (kuhy, 2026-11-27)
@@ -150,7 +151,7 @@ rest of the wrapper one request at a time. BACKLOG.md rewrites links to
 - **The suite must stay quick and fully green.** It is currently **604 tests at
   100% line coverage** (3305 lines), 844 tests. Run it with
   `scripts/test_suite.sh`: 4 back-to-back `flutter test` calls of file lists (--no-pub --no-test-assets) of 11 to 19s
-  each on a busy host (one call took 65 to 70s there, over the 60s build-slot
+  each on a busy host (the gate runs 10 smaller parts, one step each: `scripts/gate_steps.sh`; one call took 65 to 70s there, over the 60s build-slot
   cut; `--total-shards` splits test cases, so each part still loaded every file and held 45 to 75s; the build-lock shim picks 4 wide when you
   name none; unbounded concurrency under `capped.sh`'s 4 GiB gets its
   test processes SIGTERMed while the wrapper still exits 0 — check the last

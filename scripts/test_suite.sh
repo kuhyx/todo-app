@@ -14,7 +14,10 @@
 # The seconds printed are HOLD seconds: from the call's first output, which
 # comes once the shim has granted the slot, to its exit. Time spent queued for
 # a slot behind other builds is printed apart as "queued"; it is not a hold.
-# Usage: scripts/test_suite.sh [extra flutter test args]; env TEST_PARTS=4.
+# Usage: scripts/test_suite.sh [extra flutter test args]; env TEST_PARTS=4, and
+# TEST_PART=k (1-based) runs part k only. All parts together take well over 60 s
+# on a busy host, so the no-limit runner's gate (one 60 s cut per step) runs them
+# one step each: scripts/gate_steps.sh prints those steps (CLAUDE.md gate-steps).
 # Fails if a part fails or its hold takes 60 s or more.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -34,13 +37,25 @@ slowest=0
 # it splits test cases, so every part still loaded all 129 files, and loading
 # (compile plus one flutter_tester per file) is most of the cost.
 mapfile -t all_tests < <(find test -name '*_test.dart' | LC_ALL=C sort)
+first=0
+last=$((parts - 1))
+if [[ -n "${TEST_PART:-}" ]]; then
+    ((TEST_PART >= 1 && TEST_PART <= parts)) || { echo "TEST_PART=$TEST_PART is not in 1..$parts"; exit 2; }
+    first=$((TEST_PART - 1))
+    last=$first
+fi
 flutter pub get >/dev/null 2>&1 || { echo "flutter pub get failed"; exit 1; }
-for ((i = 0; i < parts; i++)); do
+for ((i = first; i <= last; i++)); do
+    # --no-test-assets needs build/unit_test_assets, which only a call without it
+    # writes: a fresh checkout builds it once (widget tests fail on ink_sparkle.frag
+    # "not found" otherwise).
+    assets=(--no-test-assets)
+    [[ -d build/unit_test_assets ]] || assets=()
     start=$(date +%s)
     held=""
     files=()
     for ((j = i; j < ${#all_tests[@]}; j += parts)); do files+=("${all_tests[j]}"); done
-    flutter test --no-pub --no-test-assets --reporter=compact --concurrency="$jobs" \
+    flutter test --no-pub "${assets[@]}" --reporter=compact --concurrency="$jobs" \
         "$@" "${files[@]}" >"$log" 2>&1 &
     pid=$!
     ticks=0
@@ -48,7 +63,8 @@ for ((i = 0; i < parts; i++)); do
         if [[ -z "$held" ]] && grep -qv '^buildlock' "$log"; then held=$(date +%s); fi
         read -r -t 0.3 -u 7 || true
         # A line every ~10 s: the gate cuts a step that prints nothing for a while.
-        ((++ticks % 33 == 0)) && echo "  part $((i + 1))/$parts running, $(($(date +%s) - start))s"
+        # It carries the call's last status, so a cut part shows where it stood.
+        ((++ticks % 33 == 0)) && echo "  part $((i + 1))/$parts running, $(($(date +%s) - start))s: $(tr '\r' '\n' <"$log" | grep -v '^ *$' | tail -n 1 | cut -c1-120)"
     done
     wait "$pid" || { rc=1; tr '\r' '\n' <"$log" | tail -n 40; }
     end=$(date +%s)
