@@ -14,6 +14,7 @@ import 'package:crdt_sync/crdt_sync.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:todo/desktop/wrapper_server.dart' show kSyncCredentialsPath;
+import 'package:todo/sync/firebase_project.dart';
 
 /// Same options the GitHub token uses: off Android's deprecated
 /// `encryptedSharedPreferences` path, and libsecret on Linux.
@@ -134,14 +135,31 @@ Future<FirebaseAccount?> storedAccount() async =>
     FirebaseAccount.tryParse(await _secure.read(key: kFirebaseAccountKey));
 
 /// Stores the per-device account. Keystore only — never prefs, never source.
-Future<void> saveAccount(FirebaseAccount account) =>
-    _secure.write(key: kFirebaseAccountKey, value: account.toJsonString());
+///
+/// A save drops the opt-out `flag` too. You want to sync now.
+Future<void> saveAccount(FirebaseAccount account) async {
+  await _secure.write(key: kFirebaseAccountKey, value: account.toJsonString());
+  await _secure.delete(key: kSyncAccountOptOutKey);
+}
 
 /// Forgets the account and any cached session.
+///
+/// It sets the opt-out `flag` just for a live `session`.
+/// The sync screen calls this on a bad `login` as well.
+/// A bad `login` means: no live `session`.
+/// The old code set the `flag` on that path too.
+/// One bad `login` thus blocked the `firebase_auth.json` `session` for good.
+/// The app showed 0 notes (`2026-12-15`).
 Future<void> clearAccount() async {
+  final hadSession = await FirebaseTokenProvider(
+    apiKey: kProject.apiKey,
+    store: credentialStore(),
+  ).hasSession();
   await _secure.delete(key: kFirebaseAccountKey);
   // Suppress wrapper re-provisioning; see loadAccount().
-  await _secure.write(key: kSyncAccountOptOutKey, value: 'true');
+  if (hadSession) {
+    await _secure.write(key: kSyncAccountOptOutKey, value: 'true');
+  }
   await credentialStore().clear();
 }
 
