@@ -217,14 +217,12 @@ made 85% of this always-loaded file a document nobody edits. It now lives in
 `docs/`, linked rather than inlined so the part loaded on every turn stays
 about *this repo*:
 
-- [Language, style and architecture](docs/DOCS-flutter-rules-language.md)
-- [State, routing and data](docs/DOCS-flutter-rules-state-and-data.md)
-- [Code generation, testing, theming and assets](docs/DOCS-flutter-rules-testing-and-assets.md)
-- [UI: theming, layout and overlays](docs/DOCS-flutter-rules-ui.md)
-- [Colour, type, documentation and accessibility](docs/DOCS-flutter-rules-design.md)
+- [Flutter/Dart rules](docs/DOCS-flutter-rules.md)
 
-Sourced from [flutter/flutter docs/rules/rules.md](https://github.com/flutter/flutter/blob/main/docs/rules/rules.md)
-via `~/.claude/CLAUDE.md`'s Flutter AI tooling setup. Re-fetch periodically.
+Condensed (under 15 KB, kuhy's ask 2026-12-16) from
+[flutter/flutter docs/rules/rules.md](https://github.com/flutter/flutter/blob/main/docs/rules/rules.md),
+with kuhy's design-system overrides. The same file lives in ~/src/diet-guard;
+keep both identical.
 
 ## Driving the app on the phone
 

@@ -1,0 +1,4 @@
+# The Flutter rules are for the AI agent (CLAUDE.md links them), cut down
+# from upstream flutter/flutter text, so the plain rules do not apply.
+exclude:
+  - docs/DOCS-flutter-rules.md
