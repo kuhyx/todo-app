@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.126+1
+version: 1.0.127+1
 
 environment:
   sdk: ^3.12.2
@@ -33,12 +33,12 @@ dependencies:
   crdt_sync:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_dart-v0.14.2
+      ref: crdt_sync_dart-v0.14.3
       path: crdt_sync_dart
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.10.0
+      ref: crdt_sync_flutter-v0.10.2
       path: crdt_sync_flutter
 
   # The following adds the Cupertino Icons font to your application.
@@ -50,9 +50,9 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.5.1
+      ref: design_system-v0.5.3
       path: design_system
-  file_picker: 13.4.1
+  file_picker: 13.6.3
   file_selector: 1.1.0
   flutter:
     sdk: flutter
@@ -64,7 +64,7 @@ dependencies:
   github_device_auth:
     git:
       url: https://github.com/kuhyx/utils
-      ref: github_device_auth-v0.5.1
+      ref: github_device_auth-v0.5.3
       path: github_device_auth
   # One-tap Google ID token via the framework AccountManager chooser (FOSS,
   # no Play Services sign-in SDK). Used by the sync backend in lib/sync/.
@@ -73,8 +73,8 @@ dependencies:
       url: https://github.com/kuhyx/utils
       ref: google_account_token-v0.1.0
       path: google_account_token
-  http: 1.6.0
-  idb_shim: 2.11.4+1
+  http: 1.7.0
+  idb_shim: 2.11.5
   # Re-encodes attached images (resize, EXIF strip) in pure Dart, so the
   # phone and the desktop wrapper share one code path.
   image: 4.13.1
@@ -84,12 +84,12 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.4
+      ref: kuhy-credit-v0.3.7
       path: kuhy_credit/flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; the shared UI
   # packages (design_system, sync_settings_ui) sit on material_ui, so the app
   # must too or their widgets lose MaterialLocalizations.
-  material_ui: 1.13.0
+  material_ui: 1.14.0
   # The todo MCP server (lib/mcp/): Streamable HTTP transport + tool
   # registry. Only mcp/todo_mcp.dart imports it; the app never does.
   mcp_dart: 2.4.5
@@ -101,11 +101,11 @@ dependencies:
   # tree through crdt_sync_flutter, pinned to the same version.
   package_info_plus: 10.2.2
   path: 1.9.1
-  path_provider: 2.1.6
+  path_provider: 2.1.7
   permission_handler: 13.1.1
   share_plus: 13.3.1
   shared_preferences: 2.5.6
-  sqflite_common_ffi: 2.4.7
+  sqflite_common_ffi: 2.4.8
   # Retained only to read the legacy on-device DB during the one-time
   # migration in NoteRepository.open; remove once all devices are migrated.
   sqlite_crdt: 3.0.4
@@ -116,10 +116,10 @@ dependencies:
   sync_settings_ui:
     git:
       url: https://github.com/kuhyx/utils
-      ref: sync_settings_ui-v0.8.6
+      ref: sync_settings_ui-v0.8.9
       path: sync_settings_ui
   url_launcher: 6.3.3
-  uuid: 4.6.0
+  uuid: 4.7.0
   # Paste and drag-and-drop listeners on the desktop (web) page.
   web: 1.1.2
 dev_dependencies:
@@ -196,11 +196,3 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
   adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
   min_sdk_android: 21
-
-# crdt_sync_flutter 0.10.0 needs material_ui 1.13.0 but design_system 0.5.1
-# (still the newest tag) pins 1.11.1 exactly, so pub cannot solve the two.
-# Override to the newer one until design_system is re-released on it; the app
-# builds and its tests pass against 1.13.0 (checked 2026-12-07).
-dependency_overrides:
-  material_ui: 1.13.0
-
