@@ -107,8 +107,8 @@ jobs:
       # non-arm64 device, drop --target-platform to rebuild the fat APK.
       # Also: --split-debug-info moves the Dart debug info out of libapp.so (the
       # symbols are uploaded below for `flutter symbolize`) and the native libs
-      # are stored deflated (useLegacyPackaging in android/app/build.gradle.kts),
-      # which keeps the published APK under 10 MB.
+      # are left uncompressed and page-aligned (no useLegacyPackaging), which
+      # keeps the installed footprint small.
       - name: Build signed APK
         run: |
           flutter build apk --release --split-debug-info="$RUNNER_TEMP/symbols" \
