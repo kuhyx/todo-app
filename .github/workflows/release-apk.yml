@@ -105,14 +105,25 @@ jobs:
       # compiling/dexing/packaging armeabi-v7a and x86_64 native code that
       # is never installed anywhere. If this ever needs to run on a
       # non-arm64 device, drop --target-platform to rebuild the fat APK.
+      # Also: --split-debug-info moves the Dart debug info out of libapp.so (the
+      # symbols are uploaded below for `flutter symbolize`) and the native libs
+      # are stored deflated (useLegacyPackaging in android/app/build.gradle.kts),
+      # which keeps the published APK under 10 MB.
       - name: Build signed APK
         run: |
-          flutter build apk --release \
+          flutter build apk --release --split-debug-info="$RUNNER_TEMP/symbols" \
             --target-platform android-arm64 \
             --build-name="${{ steps.ver.outputs.semver }}" \
             --build-number="${{ steps.vc.outputs.code }}" \
             --dart-define=APP_BUILD="${{ steps.vc.outputs.code }}" \
             --dart-define=APP_VERSION="${{ steps.ver.outputs.semver }}"
+
+      - name: Keep the Dart debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: dart-symbols
+          path: ${{ runner.temp }}/symbols
+          retention-days: 90
 
       # Fail closed. `findByName("release") ?: debug` silently falls back to
       # the debug key if key.properties is misplaced, producing a green build
@@ -143,6 +154,11 @@ jobs:
           out="todo-${{ steps.ver.outputs.semver }}-build.${{ steps.vc.outputs.code }}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$out"
           echo "path=$out" >> "$GITHUB_OUTPUT"
+          size=$(stat -c %s "$out")
+          echo "$out is $size bytes"
+          if [ "$size" -ge 10000000 ]; then
+            echo "::warning::$out is $size bytes, over the 10 MB size target."
+          fi
 
       - name: Publish the per-commit prerelease
         env:
