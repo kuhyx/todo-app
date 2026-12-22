@@ -14,3 +14,6 @@ sed -i \
     -e 's|A new Flutter project\.|Notes and tasks with templates, filters and attachments, kept in your own browser. No account.|' \
     build/site/index.html build/site/manifest.json
 sed -i 's|"name": "todo"|"name": "Todo: notes and tasks"|' build/site/manifest.json
+
+# --no-source-maps still ships flutter.js.map, and the publisher refuses maps.
+find build/site -name '*.map' -delete
