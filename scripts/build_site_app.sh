@@ -3,7 +3,7 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-flutter build web --release --csp --no-web-resources-cdn --no-source-maps \
+flutter build web --release --no-wasm-dry-run --csp --no-web-resources-cdn --no-source-maps \
     --base-href "${SITE_BASE:-/apps/todo/}" --dart-define=SITE_APP=true \
     -o build/site
 
