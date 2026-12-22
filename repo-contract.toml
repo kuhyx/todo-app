@@ -1,0 +1,12 @@
+# Repo-contract settings, read by ~/src/utils/repo_contract.
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+
+[site_app]
+name = "todo"
+title = "Todo"
+summary = "Notes and tasks with templates, filters and attachments, kept in your browser."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site"
+limits = "No sync between devices. The Markdown export holds the text only; save attached files one by one."

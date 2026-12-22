@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/repo_assign.dart';
+import 'package:todo/site_app.dart';
 
 /// The repos already on notes, plus a field for a new `kuhyx/<name>`.
 ///
@@ -22,7 +23,7 @@ class RepoPickerSheet extends StatefulWidget {
 }
 
 class _RepoPickerSheetState extends State<RepoPickerSheet> {
-  final _field = TextEditingController(text: 'kuhyx/');
+  final _field = TextEditingController(text: siteApp ? '' : 'kuhyx/');
   bool _bad = false;
 
   @override

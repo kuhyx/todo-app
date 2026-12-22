@@ -12,6 +12,7 @@ import 'package:todo/analytics/analytics_event.dart';
 import 'package:todo/analytics/analytics_service.dart';
 import 'package:todo/data/app_settings.dart';
 import 'package:todo/data/note_repository.dart';
+import 'package:todo/site_app.dart';
 import 'package:todo/sync/backlog_export.dart';
 import 'package:todo/sync/firebase_backend.dart';
 import 'package:todo/sync/google_sign_in_backend.dart';
@@ -162,30 +163,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const Divider(),
-          _link(
-            const Icon(Icons.sync, semanticLabel: 'Sync settings: Firebase'),
-            _openSyncSettings,
-          ),
-          ValueListenableBuilder<bool>(
-            valueListenable: e2eLocked,
-            builder: (context, locked, _) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: E2ePassphraseButton(
-                locked: locked,
-                // A new passphrase is only proven by a sync that unlocks.
-                onSaved: () => unawaited(_syncNow()),
+          // The public browser build has nothing to sync with: only its
+          // notes backup, which otherwise sits on the sync screen.
+          if (siteApp) ...[
+            _action(
+              const Icon(Icons.download, semanticLabel: 'Export notes'),
+              _export,
+            ),
+            _action(
+              const Icon(Icons.upload_file, semanticLabel: 'Import notes'),
+              _import,
+            ),
+          ] else ...[
+            _link(
+              const Icon(Icons.sync, semanticLabel: 'Sync settings: Firebase'),
+              _openSyncSettings,
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: e2eLocked,
+              builder: (context, locked, _) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: E2ePassphraseButton(
+                  locked: locked,
+                  // A new passphrase is only proven by a sync that unlocks.
+                  onSaved: () => unawaited(_syncNow()),
+                ),
               ),
             ),
-          ),
-          CloudImagesTile(httpClient: widget.httpClient),
-          _link(
-            Icon(
-              Icons.cloud_sync,
-              color: Theme.of(context).colorScheme.outline,
-              semanticLabel: 'Advanced sync (GitHub): not recommended',
+            CloudImagesTile(httpClient: widget.httpClient),
+            _link(
+              Icon(
+                Icons.cloud_sync,
+                color: Theme.of(context).colorScheme.outline,
+                semanticLabel: 'Advanced sync (GitHub): not recommended',
+              ),
+              _openGitHubMirror,
             ),
-            _openGitHubMirror,
-          ),
+          ],
           // kuhy's credit closes the list; its panel opens above the logo.
           const Padding(
             padding: EdgeInsets.all(16),
@@ -201,6 +215,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // Spoken only: what the advanced switch turns on.
   static const _advanced = 'Enable advanced: priority, status, view modes';
+
+  /// A row that acts at once.
+  Widget _action(Icon icon, Future<void> Function() act) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: icon,
+    onTap: () => unawaited(act()),
+  );
 
   /// A row that opens a sub-screen: its glyph (muted = not recommended).
   Widget _link(Icon icon, Future<void> Function() open) => ListTile(

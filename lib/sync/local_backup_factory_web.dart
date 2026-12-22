@@ -1,5 +1,6 @@
 import 'package:todo/data/desktop_backup_client.dart';
 import 'package:todo/data/note_repository.dart';
+import 'package:todo/site_app.dart';
 import 'package:todo/sync/desktop_wrapper.dart';
 import 'package:todo/sync/local_backup.dart';
 
@@ -10,6 +11,14 @@ import 'package:todo/sync/local_backup.dart';
 /// tooling and the `todo` MCP server read it, and without this the move to a
 /// web build would let it silently go stale.
 LocalBackup createLocalBackup(NoteRepository repository) {
+  // The public browser build has no disk file: IndexedDB is the only copy.
+  if (siteApp) {
+    return LocalBackup(
+      fetch: repository.listNotes,
+      reader: () async => null,
+      writer: (_) async {},
+    );
+  }
   final client = DesktopBackupClient(baseUrl: servingWrapperOrigin());
   return LocalBackup(
     fetch: repository.listNotes,

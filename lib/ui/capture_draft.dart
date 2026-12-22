@@ -10,9 +10,9 @@
 library;
 
 import 'package:flutter/foundation.dart';
-
 import 'package:todo/data/note.dart';
 import 'package:todo/data/note_repository.dart';
+import 'package:todo/site_app.dart';
 import 'package:todo/sync/local_backup.dart';
 import 'package:todo/sync/local_backup_factory.dart';
 import 'package:uuid/uuid.dart';
@@ -102,7 +102,7 @@ class CaptureDraft {
         status: status,
         createdAt: _createdAt!,
         updatedAt: now,
-        createdBy: 'kuhy',
+        createdBy: kHumanAuthor,
       ),
     );
     if (live()) lastSavedAt.value = now;

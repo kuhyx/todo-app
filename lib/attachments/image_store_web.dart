@@ -8,14 +8,18 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import 'package:todo/attachments/browser_platform.dart';
 import 'package:todo/attachments/file_post.dart' as file_post;
 import 'package:todo/attachments/image_store_api.dart';
 import 'package:todo/images/attachment_ref.dart';
+import 'package:todo/site_app.dart';
 import 'package:todo/sync/desktop_wrapper.dart';
 
-/// Opens the store against the wrapper that served this page.
-Future<ImageStore> openImageStore() async =>
-    WebImageStore(origin: servingWrapperOrigin());
+/// Opens the store against the wrapper that served this page, or, in the
+/// public browser build, against the browser itself.
+Future<ImageStore> openImageStore() async => siteApp
+    ? await openBrowserImageStore()
+    : WebImageStore(origin: servingWrapperOrigin());
 
 /// Sends a file to the wrapper and returns its answer; injectable for tests.
 typedef FilePost =

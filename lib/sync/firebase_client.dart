@@ -6,8 +6,10 @@
 library;
 
 import 'dart:developer';
+
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:http/http.dart' as http;
+import 'package:todo/site_app.dart';
 import 'package:todo/sync/firebase_account_store.dart';
 import 'package:todo/sync/firebase_project.dart';
 import 'package:todo/sync/google_sign_in_backend.dart';
@@ -21,6 +23,7 @@ import 'package:todo/sync/google_sign_in_backend.dart';
 /// Signs in with the stored password only when there is no cached refresh
 /// token, so the usual path costs no authentication round trip.
 Future<FirebaseRestClient?> openFirebase() async {
+  if (siteApp) return null;
   final account = await loadAccount();
   if (account == null) {
     // A stored refresh token IS a signed-in device, even with no account

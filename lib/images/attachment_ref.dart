@@ -10,10 +10,14 @@
 /// Pure Dart: the desktop wrapper (`bin/todo_desktop.dart`) imports it.
 library;
 
+import 'package:todo/site_app.dart';
 import 'package:uuid/uuid.dart';
 
 /// Public origin of kuhy's dufs server (Caddy → dufs on 127.0.0.1:5000).
-const kDufsBaseUrl = 'https://kuhy-cloud.duckdns.org';
+const kDufsBaseUrl = siteApp
+    // Only names an attachment inside a note; the bytes stay in the browser.
+    ? 'https://attachments.invalid'
+    : 'https://kuhy-cloud.duckdns.org';
 
 /// The dufs folder the `todo` login is scoped to. Named for images, which
 /// came first; it holds every kind of attachment.
@@ -21,7 +25,7 @@ const kImagesDir = 'todo-images';
 
 /// Where the same folder sits on kuhy's PC, as written into `BACKLOG.md` so an
 /// agent reading the backlog can open the attachment straight from disk.
-const kBacklogImagesRoot = '~/data/cloud/$kImagesDir';
+const kBacklogImagesRoot = siteApp ? 'attachments' : '~/data/cloud/$kImagesDir';
 
 /// Extension given to a file whose name has none usable.
 const kUnknownExtension = 'bin';

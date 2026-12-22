@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:todo/data/desktop_backup_client.dart';
 import 'package:todo/data/note_repository.dart';
 import 'package:todo/data/web_log_persistence.dart';
+import 'package:todo/site_app.dart';
 import 'package:todo/sync/desktop_wrapper.dart';
 import 'package:uuid/uuid.dart';
 
@@ -14,7 +15,10 @@ Future<NoteRepository> openRepository() async {
   final database = await WebLogPersistence.openDatabase(idbFactoryBrowser);
   final persistence = WebLogPersistence(
     database: database,
-    backup: DesktopBackupClient(baseUrl: servingWrapperOrigin()),
+    // The public browser build has no wrapper to mirror to.
+    backup: siteApp
+        ? null
+        : DesktopBackupClient(baseUrl: servingWrapperOrigin()),
   );
 
   final prefs = await SharedPreferences.getInstance();

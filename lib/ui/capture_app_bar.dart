@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/note_repository.dart';
 import 'package:todo/frame_stats.dart';
+import 'package:todo/site_app.dart';
 import 'package:todo/ui/attachment_picking.dart';
 import 'package:todo/ui/capture_confirm_mark.dart';
 
@@ -91,7 +92,7 @@ class CaptureAppBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: onNewNote,
           icon: const Icon(Icons.check, semanticLabel: 'New note'),
         ),
-        if (advanced)
+        if (advanced && !siteApp)
           IconButton(
             tooltip: 'sync',
             onPressed: syncing ? null : onSync,

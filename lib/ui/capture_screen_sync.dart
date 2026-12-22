@@ -22,7 +22,7 @@ extension _CaptureSyncBehaviour on _CaptureScreenState {
   /// lands in the status line so drift can't go unnoticed for days.
   Future<void> _autoSyncPass() async {
     final settings = _settings;
-    if (_autoSyncing || settings == null) return;
+    if (siteApp || _autoSyncing || settings == null) return;
     // Either backend counts. `isConfigured` means "has a GitHub token", so
     // gating on it alone silently skips every sync on a device connected
     // only to Firebase -- and once the mirror is retired that is every

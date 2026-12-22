@@ -11,6 +11,7 @@
 library;
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:todo/site_app.dart';
 
 /// The shared `kuhy-syncs` project.
 ///
@@ -18,7 +19,9 @@ import 'package:crdt_sync/crdt_sync.dart';
 /// answers 404 with a `correctUrl` body rather than an obvious error, which
 /// reads like an auth failure and wastes a debugging session.
 const kProject = FirebaseProject(
-  apiKey: 'AIzaSyCF_sA3xCMehAYXK8eND-rAygb9NXXW_8E',
-  databaseUrl:
-      'https://kuhy-syncs-default-rtdb.europe-west1.firebasedatabase.app',
+  // Empty in the public browser build, which connects to nothing.
+  apiKey: siteApp ? '' : 'AIzaSyCF_sA3xCMehAYXK8eND-rAygb9NXXW_8E',
+  databaseUrl: siteApp
+      ? ''
+      : 'https://kuhy-syncs-default-rtdb.europe-west1.firebasedatabase.app',
 );

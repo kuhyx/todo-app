@@ -7,6 +7,7 @@ library;
 import 'package:todo/data/note.dart';
 import 'package:todo/data/note_repository.dart';
 import 'package:todo/data/repo_note.dart';
+import 'package:todo/site_app.dart';
 
 final _repoShape = RegExp(r'^[\w.-]+/[\w.-]+$');
 final _heading = RegExp(r'^(#+)(\s.*)$');
@@ -58,7 +59,7 @@ Future<List<Note>> assignToRepo(
     title: first.title,
     body: demoteHeadings(first.body),
     priority: plain.first.priority,
-    createdBy: 'kuhy',
+    createdBy: kHumanAuthor,
   )).note;
   for (final n in plain.skip(1)) {
     final (:title, :body) = splitNote(n.text);
