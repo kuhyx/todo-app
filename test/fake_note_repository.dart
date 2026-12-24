@@ -126,10 +126,7 @@ class FakeNoteRepository implements NoteRepository {
     lastFilter = filter;
     if (!applyFilter) return _snapshots();
     return _snapshots().map(
-      (all) => [
-        for (final n in all)
-          if (matchesFilter(n, filter)) n,
-      ]..sort(comparatorFor(sort)),
+      (all) => searchNotes(all, filter)..sort(comparatorFor(sort)),
     );
   }
 

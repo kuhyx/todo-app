@@ -214,7 +214,10 @@ class NoteRepository {
   Stream<List<Note>> watchNotes({
     NoteSort sort = NoteSort.priorityDesc,
     NoteFilter filter = const NoteFilter(),
-  }) => watchLog(_store.changes, () => _query(sort, filter));
+  }) => watchLog(
+    _store.changes,
+    () => searchNotes(_liveNotes(), filter)..sort(comparatorFor(sort)),
+  );
 
   /// Emits the live count of non-deleted notes immediately and on each change.
   Stream<int> watchCount() => watchLog(_store.changes, _liveCount);

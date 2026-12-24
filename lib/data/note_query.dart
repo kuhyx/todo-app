@@ -7,6 +7,7 @@
 /// the natural seam.
 library;
 
+import 'package:fuzzy_search/fuzzy_search.dart';
 import 'package:todo/data/note.dart';
 
 /// How the history list should be ordered.
@@ -160,6 +161,21 @@ bool matchesFilter(Note note, NoteFilter filter) {
     return false;
   }
   return true;
+}
+
+/// The [notes] that pass [filter], for a screen a person searches on: when no
+/// note holds the text, the ones whose title or repo is the closest to it
+/// among those that pass every other clause. A script must be able to find
+/// nothing, so the CLI and the MCP server use [matchesFilter] alone.
+List<Note> searchNotes(Iterable<Note> notes, NoteFilter filter) {
+  final found = notes.where((n) => matchesFilter(n, filter)).toList();
+  if (found.isNotEmpty) return found;
+  final others = filter.copyWith(query: '');
+  return fuzzyFilter(
+    filter.query,
+    notes.where((n) => matchesFilter(n, others)),
+    (n) => [n.text.split('\n').first, n.repo],
+  );
 }
 
 /// Inclusive day-granularity range check, matching the old SQL bounds:

@@ -49,6 +49,31 @@ void main() {
       );
       expect(notes.map((n) => n.id), ['pct']);
     });
+
+    test('a screen always gets a note, a script may get none', () async {
+      final repo = await NoteRepository.openInMemory();
+      addTearDown(repo.close);
+      await repo.upsert(noteFixture('a', 'Buy milk', priority: Priority.low));
+      await repo.upsert(noteFixture('b', 'call the dentist'));
+      Future<List<String>> shown(NoteFilter filter) async => [
+        for (final n in await repo.watchNotes(filter: filter).first) n.id,
+      ];
+
+      expect(await shown(const NoteFilter(query: 'milk')), ['a']);
+      expect(await shown(const NoteFilter(query: 'dentits')), ['b']);
+      expect(await shown(const NoteFilter(query: 'xqzw')), isNotEmpty);
+      // The other clauses stay strict: only what they leave is searched.
+      expect(
+        await shown(
+          const NoteFilter(query: 'dentits', priorities: {Priority.low}),
+        ),
+        ['a'],
+      );
+      expect(
+        await repo.listNotes(filter: const NoteFilter(query: 'dentits')),
+        isEmpty,
+      );
+    });
   });
 
   group('attribute filters', () {
