@@ -168,10 +168,12 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: IconButton.filled(
-              tooltip: 'connect',
-              onPressed: _connectGitHub,
-              icon: const Icon(Icons.login, semanticLabel: 'Connect GitHub'),
+            child: Tooltip(
+              message: 'connect',
+              child: OutlinedButton(
+                onPressed: _connectGitHub,
+                child: const Icon(Icons.login, semanticLabel: 'Connect GitHub'),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -179,7 +181,6 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
             controller: _owner,
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.person, semanticLabel: 'GitHub owner'),
-              border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -187,7 +188,6 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
             controller: _repo,
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.folder, semanticLabel: 'Repository name'),
-              border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -195,7 +195,6 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
             controller: _clientId,
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.key, semanticLabel: 'OAuth App client id'),
-              border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -207,7 +206,6 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
                 Icons.vpn_key,
                 semanticLabel: 'Access token (fallback)',
               ),
-              border: OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -231,10 +229,12 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
                       ),
               ),
               const SizedBox(width: 12),
-              IconButton.filled(
-                tooltip: 'save',
-                onPressed: _save,
-                icon: const Icon(Icons.save, semanticLabel: 'Save'),
+              Tooltip(
+                message: 'save',
+                child: FilledButton(
+                  onPressed: _save,
+                  child: const Icon(Icons.save, semanticLabel: 'Save'),
+                ),
               ),
             ],
           ),

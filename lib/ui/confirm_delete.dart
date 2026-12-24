@@ -6,6 +6,7 @@
 /// and the barrier answer "no", and the confirm glyph wears the error colour.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,11 +48,12 @@ class _ConfirmDeleteDialog extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(false),
             icon: const Icon(Icons.close, semanticLabel: 'Cancel'),
           ),
-          IconButton(
+          IconButton.filled(
             key: const ValueKey('confirm-delete'),
+            style: AppButton.filled(AppButtonTone.danger),
             tooltip: 'delete',
             onPressed: () => Navigator.of(context).pop(true),
-            icon: Icon(Icons.delete, color: error, semanticLabel: 'Delete'),
+            icon: const Icon(Icons.delete, semanticLabel: 'Delete'),
           ),
         ],
       ),

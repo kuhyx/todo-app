@@ -114,6 +114,7 @@ class _NotesSelectionBarState extends State<NotesSelectionBar> {
             ),
             IconButton(
               key: const ValueKey('bulk-clear'),
+              tooltip: 'deselect',
               onPressed: widget.onClear,
               icon: const Icon(
                 Icons.deselect,

@@ -178,11 +178,10 @@ class _NotesListScreenState extends State<NotesListScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
-                isDense: true,
-                border: const OutlineInputBorder(),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
+                        tooltip: 'clear',
                         icon: const Icon(
                           Icons.clear,
                           semanticLabel: 'Clear search',

@@ -91,9 +91,6 @@ class _NoteEditorWizardState extends State<NoteEditorWizard> {
         initialValue: _priority,
         decoration: const InputDecoration(
           prefixIcon: Icon(kPriorityHeadingIcon, semanticLabel: 'Priority'),
-          isDense: true,
-          border: OutlineInputBorder(),
-          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
         items: [
           for (final p in Priority.values)
@@ -121,9 +118,6 @@ class _NoteEditorWizardState extends State<NoteEditorWizard> {
         initialValue: _template.id,
         decoration: const InputDecoration(
           prefixIcon: Icon(Icons.description, semanticLabel: 'Template'),
-          isDense: true,
-          border: OutlineInputBorder(),
-          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
         items: [
           for (final t in templates)

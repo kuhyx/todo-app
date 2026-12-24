@@ -50,9 +50,6 @@ class MetaDropdown<T> extends StatelessWidget {
     return InputDecorator(
       decoration: InputDecoration(
         prefixIcon: Icon(heading, semanticLabel: semanticLabel),
-        isDense: true,
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(

@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:todo/data/note.dart';
 import 'package:todo/data/note_template.dart';
@@ -100,7 +101,7 @@ class _NoteActionsSheetState extends State<NoteActionsSheet> {
               Align(
                 child: IconButton.outlined(
                   tooltip: 'delete',
-                  color: Theme.of(context).colorScheme.error,
+                  style: AppButton.tinted(AppButtonTone.danger),
                   icon: const Icon(
                     Icons.delete_outline,
                     semanticLabel: 'Delete note',

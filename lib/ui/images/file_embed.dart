@@ -124,19 +124,12 @@ class _FileEmbedState extends State<FileEmbed> {
         return Semantics(
           label: semanticLabel,
           button: size != null,
-          child: Material(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              onTap: size == null
-                  ? null
-                  : () => _open(store.sourceFor(attachment.ref)),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: content,
-              ),
-            ),
+          child: AppCard(
+            onTap: size == null
+                ? null
+                : () => _open(store.sourceFor(attachment.ref)),
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: content,
           ),
         );
       },

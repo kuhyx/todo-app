@@ -125,12 +125,6 @@ class DateRangeField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           prefixIcon: Icon(icon, semanticLabel: semanticLabel),
-          isDense: true,
-          border: const OutlineInputBorder(),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 8,
-          ),
           suffixIcon: const Icon(Icons.arrow_drop_down),
         ),
         child: current == _Preset.custom

@@ -73,7 +73,6 @@ class _RepoPickerSheetState extends State<RepoPickerSheet> {
                   if (_bad) setState(() => _bad = false);
                 },
                 decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.create_new_folder_outlined),
                   error: _bad
                       ? const Icon(

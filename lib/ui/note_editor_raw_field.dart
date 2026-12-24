@@ -50,7 +50,6 @@ class NoteEditorRawField extends StatelessWidget {
           keyboardType: TextInputType.multiline,
           style: Theme.of(context).textTheme.bodyLarge,
           // No hint: the cursor in an empty full-height box says "type".
-          decoration: const InputDecoration(border: InputBorder.none),
           inputFormatters: [?sizeGuard],
           onChanged: (_) => onChanged(),
         ),

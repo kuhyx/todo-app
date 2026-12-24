@@ -129,10 +129,6 @@ class NoteEditorStepPage extends StatelessWidget {
               textAlignVertical: TextAlignVertical.top,
               // No hintText: a hint is painted text. The section glyph
               // above already names the field.
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
               inputFormatters: [?sizeGuard],
               onChanged: (_) => onChanged(),
             ),
