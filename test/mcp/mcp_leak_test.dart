@@ -26,7 +26,15 @@ class _Wedged extends CliSession {
       Completer<SyncResult>().future;
 }
 
-int _openFds() => Directory('/proc/self/fd').listSync().length;
+int _openFds() {
+  while (true) {
+    try {
+      return Directory('/proc/self/fd').listSync(followLinks: false).length;
+    } on PathNotFoundException {
+      // A socket closed while the list was being read: read it again.
+    }
+  }
+}
 
 const _init =
     '{"jsonrpc":"2.0","id":1,"method":"initialize","params":'
