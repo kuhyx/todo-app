@@ -38,6 +38,16 @@ class FakeRtdb {
       case 'PUT':
         files[key] = jsonDecode(request.body) as String;
         return http.Response('null', 200);
+      case 'PATCH':
+        final changes = jsonDecode(request.body) as Map<String, dynamic>;
+        for (final MapEntry(key: child, :value) in changes.entries) {
+          if (value is String) {
+            files['$key/$child'] = value;
+          } else if (value == null) {
+            files.remove('$key/$child');
+          }
+        }
+        return http.Response('null', 200);
       case 'DELETE':
         files.remove(key);
         return http.Response('null', 200);

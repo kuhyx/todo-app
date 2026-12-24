@@ -67,6 +67,9 @@ class CaptureScreen extends StatefulWidget {
   /// a dead connection cannot block every later one.
   static const autoSyncTimeout = Duration(minutes: 2);
 
+  /// Longest a full sync waits for the saved note to go out by itself.
+  static const liveLimit = Duration(seconds: 3);
+
   @override
   State<CaptureScreen> createState() => _CaptureScreenState();
 }

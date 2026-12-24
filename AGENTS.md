@@ -73,6 +73,11 @@ Three layers under `lib/`, each single-purpose:
     AND-combined), `NoteSort`, `watchNotes`/`watchCount` streams, and
     `importNotes` (safe newer-wins merge by id).
 - `sync/` — GitHub-as-storage sync.
+  - `live_link.dart` + `live_notes.dart`: a saved note goes out alone, encrypted
+    (`todo-sync/live-e2e/<noteId>@<nodeId>`), and reaches open apps, CLI and MCP
+    over a Firebase event stream in ~1 s; the writer's next full sync deletes
+    the entry. The capture draft is held back until saved.
+  - `deferred_mirror.dart`: writes GitHub in a sync's background.
   - `sync_service.dart`: each device owns one file
     `todo-sync/changesets/<nodeId>.json`
     holding its full CRDT changeset. No two devices write the same file ⇒ no

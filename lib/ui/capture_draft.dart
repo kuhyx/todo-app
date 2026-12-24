@@ -38,6 +38,9 @@ class CaptureDraft {
   /// yet, so the first write still reports the note as created.
   bool _reserved = false;
 
+  /// Id of the note being captured, or null before its first keystroke.
+  String? get id => _id;
+
   /// Whether a note with content has been persisted for this draft, i.e.
   /// whether committing it is a real capture.
   bool get hasCapture => _id != null && !_reserved && _text.trim().isNotEmpty;

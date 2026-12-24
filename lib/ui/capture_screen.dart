@@ -13,7 +13,9 @@ import 'package:todo/data/note_repository.dart';
 import 'package:todo/data/note_template.dart';
 import 'package:todo/site_app.dart';
 import 'package:todo/sync/firebase_backend.dart';
+import 'package:todo/sync/live_notes.dart';
 import 'package:todo/sync/local_backup.dart';
+import 'package:todo/sync/open_live_link.dart';
 import 'package:todo/sync/sync_settings.dart';
 import 'package:todo/ui/app_route.dart';
 import 'package:todo/ui/attachment_picking.dart';
@@ -90,6 +92,18 @@ class _CaptureScreenState extends State<CaptureScreen>
     stateStore: widget.stateStore,
   );
 
+  /// Sends a saved note to the other open devices at once, and shows theirs.
+  /// The draft is held back until it is saved.
+  late final LiveNotes _live = LiveNotes(
+    repository: widget.repository,
+    connect: () => openLiveLink(
+      firebaseFactory: widget.firebaseFactory,
+      httpClient: widget.httpClient,
+    ),
+    heldBack: () => _draft.id,
+    onReconnected: () => unawaited(_autoSync()),
+  );
+
   /// Debounces focus-loss sync triggers so desktop alt-tab flicker doesn't
   /// hammer GitHub with a request per focus change.
   Timer? _autoSyncDebounce;
@@ -116,6 +130,7 @@ class _CaptureScreenState extends State<CaptureScreen>
     // fires on writes), so a deleted/stale BACKLOG.md is regenerated even if
     // the user makes no edits this session.
     _localBackup.schedule();
+    _live.start();
     unawaited(_restoreSyncStatus());
     unawaited(
       SyncSettings.load().then((s) {
@@ -138,6 +153,7 @@ class _CaptureScreenState extends State<CaptureScreen>
     WidgetsBinding.instance.removeObserver(this);
     _autoSyncDebounce?.cancel();
     unawaited(_changesSub?.cancel());
+    unawaited(_live.stop());
     _localBackup.dispose();
     _draft.dispose();
     _syncStatus.dispose();
@@ -184,6 +200,7 @@ class _CaptureScreenState extends State<CaptureScreen>
       );
       // Immediate: Android may kill the app before a debounce timer fires.
       _autoSyncDebounce?.cancel();
+      unawaited(_live.stop());
       unawaited(_autoSync());
     } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden) {
@@ -196,6 +213,7 @@ class _CaptureScreenState extends State<CaptureScreen>
       // Pull what the other devices saved meanwhile (reconciles images too).
       // It pushes as well, so a pending focus-loss sync has nothing left to do.
       _autoSyncDebounce?.cancel();
+      _live.start();
       unawaited(_autoSync());
     }
   }

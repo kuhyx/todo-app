@@ -27,6 +27,7 @@ class CaptureSyncOutcome {
     required this.detail,
     this.reconciled,
     this.degraded = false,
+    this.uploaded = false,
   });
 
   /// Whether the pass completed without throwing.
@@ -35,6 +36,9 @@ class CaptureSyncOutcome {
   /// A pass that completed but not fully: Firebase was not connected, or a
   /// peer's file could not be read. Shown as a warning, not a plain success.
   final bool degraded;
+
+  /// Whether this device's whole log is now in Firebase.
+  final bool uploaded;
 
   /// One-line summary: merged/skipped counts on success, the error otherwise.
   final String detail;
@@ -100,6 +104,7 @@ class CaptureSyncRunner {
         ok: true,
         detail: detail,
         reconciled: result.appSettings,
+        uploaded: synced.firebaseConnected && !synced.locked,
         degraded:
             synced.locked ||
             !synced.firebaseConnected ||

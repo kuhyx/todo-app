@@ -32,13 +32,20 @@ extension _CaptureAutoSync on _CaptureScreenState {
   Future<void> _autoSyncPass() async {
     final settings = _settings;
     if (siteApp || settings == null) return;
+    final sent = _live.marks;
     try {
       // The limit covers the sign-in too: it runs under the same guard.
       final outcome = await _runIfConfigured(
         settings,
       ).timeout(CaptureScreen.autoSyncTimeout);
       if (outcome == null) return;
-      if (outcome.ok) _adoptReconciledSettings(outcome.reconciled);
+      if (outcome.ok) {
+        _adoptReconciledSettings(outcome.reconciled);
+        // Only a full pass that reached Firebase replaces the live entries.
+        if (outcome.uploaded) await _live.settle(sent);
+        // The first pass on a new device is what stores the key live needs.
+        if (mounted && _inForeground) _live.start();
+      }
       _logEvent(
         'sync_result',
         params: {
@@ -54,6 +61,16 @@ extension _CaptureAutoSync on _CaptureScreenState {
       _logEvent('sync_result', params: {'ok': false, 'auto': true});
     }
   }
+
+  /// Sends the saved note by itself first: the full pass is megabytes, and
+  /// packing them would hold the note back.
+  Future<void> _syncSaved() async {
+    await _live.flush().timeout(CaptureScreen.liveLimit, onTimeout: () {});
+    if (mounted) await _autoSync();
+  }
+
+  bool get _inForeground =>
+      WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused;
 
   /// One sync run, or null when no backend is connected.
   Future<CaptureSyncOutcome?> _runIfConfigured(SyncSettings settings) async {

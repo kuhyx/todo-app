@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:todo/analytics/analytics_service.dart';
 import 'package:todo/data/app_settings.dart';
 import 'package:todo/data/note_repository.dart';
+import 'package:todo/sync/deferred_mirror.dart';
 import 'package:todo/sync/e2e_passphrase_source.dart';
 import 'package:todo/sync/firebase_backend.dart';
 import 'package:todo/sync/sync_service.dart';
@@ -77,6 +78,7 @@ Future<SyncRunResult> runSync(
     token: settings.token,
     httpClient: httpClient,
   );
+  final mirror = DeferredMirror(github);
   final factory = firebaseFactory ?? openFirebase;
   final firebase = await factory();
   try {
@@ -93,7 +95,7 @@ Future<SyncRunResult> runSync(
     final backend = switch (firebase) {
       null => github,
       _ when !settings.isConfigured => firebase,
-      _ => MirrorStore(primary: firebase, mirror: github),
+      _ => MirrorStore(primary: firebase, mirror: mirror),
     };
     final e2e = await openEncryptedStore(
       store: backend,
@@ -132,6 +134,7 @@ Future<SyncRunResult> runSync(
       appSettings: await reconciled,
     );
   } finally {
+    await mirror.drain();
     // Close both: unlike the long-lived desktop callers, each screen builds
     // these per run.
     github.close();

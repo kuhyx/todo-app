@@ -30,6 +30,8 @@ Future<Future<void> Function()?> startTodoMcp(
       httpClient: httpClient,
     );
     await session.sync(push: true);
+    // Reads between two syncs then still see what other devices just saved.
+    session.live.start();
     final server = await TodoMcpServer.start(
       tasks: TaskService(session, board: BoardClient()),
       tokens: tokens,

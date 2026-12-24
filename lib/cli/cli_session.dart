@@ -19,6 +19,8 @@ import 'package:todo/cli/pull_only_store.dart';
 import 'package:todo/cli/timeout_client.dart';
 import 'package:todo/data/note_repository.dart';
 import 'package:todo/sync/firebase_project.dart';
+import 'package:todo/sync/live_link.dart';
+import 'package:todo/sync/live_notes.dart';
 import 'package:todo/sync/sync_service.dart';
 import 'package:uuid/uuid.dart';
 
@@ -34,7 +36,14 @@ class CliSession {
     this._firebase, {
     this.passphraseFile,
     this.sharedPasswordFile,
-  });
+    this.streamClient,
+  }) {
+    // Here, not on first use: what changes from now on is what gets sent.
+    live = LiveNotes(repository: repository, connect: _openLive);
+  }
+
+  /// Carries the live stream; null opens a real client (tests inject one).
+  final http.Client? streamClient;
 
   /// The fleet-wide crdt-sync password the Python daemons read too
   /// (`~/.config/crdt-sync/password`), found from the seed's config root.
@@ -60,6 +69,21 @@ class CliSession {
   final NoteRepository repository;
 
   final FirebaseRestClient _firebase;
+
+  /// Single changed notes, to and from the other open devices.
+  late final LiveNotes live;
+
+  Future<LiveLink?> _openLive() async {
+    final bytes = await _readCachedKey();
+    if (bytes == null || bytes.length != 32) return null;
+    // The stream has its own client; [_firebase] closes with the session.
+    return LiveLink(
+      firebase: _firebase,
+      key: await E2eKey.fromBytes(bytes),
+      databaseUrl: kProject.databaseUrl,
+      streamClient: streamClient ?? http.Client(),
+    );
+  }
 
   /// Opens (creating on first use) the session rooted at [dataDir].
   ///
@@ -111,6 +135,7 @@ class CliSession {
       dataDir,
       repository,
       firebase,
+      streamClient: httpClient,
       passphraseFile: File(
         p.join(p.dirname(seedCredentials), e2ePassphraseFileName),
       ),
@@ -125,7 +150,19 @@ class CliSession {
   ///
   /// Without [push] nothing is written anywhere remote, and the revision cache
   /// is bypassed so a read always sees every peer's current log.
+  ///
+  /// Single changed notes travel first, so an open app shows this node's edit
+  /// before the full logs have even been listed.
   Future<SyncResult> sync({required bool push}) async {
+    if (push) await live.flush();
+    await live.pull();
+    final sent = live.marks;
+    final result = await _syncLogs(push: push);
+    if (push) await live.settle(sent);
+    return result;
+  }
+
+  Future<SyncResult> _syncLogs({required bool push}) async {
     final plainService = SyncService(
       stateStore: push
           ? PersistedSyncStateStore(
@@ -214,6 +251,7 @@ class CliSession {
 
   /// Releases the log and the HTTP client.
   Future<void> close() async {
+    await live.stop();
     _firebase.close();
     await repository.close();
   }

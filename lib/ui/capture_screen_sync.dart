@@ -179,12 +179,10 @@ extension _CaptureSyncBehaviour on _CaptureScreenState {
   /// The haptic fires here, on the tap, before anything touches the network.
   void _saveAndReset() {
     _logEvent('new_note_reset');
-    if (_draft.hasCapture) {
+    final captured = _draft.hasCapture;
+    if (captured) {
       unawaited(HapticFeedback.lightImpact());
       _captures.value++;
-      // Saving is what sends a note to the other devices; waiting for a focus
-      // change left it on this one with nothing to show for it.
-      unawaited(_autoSync());
     }
     _rebuild(() {
       // Bumping the generation remounts NoteForm, which resets the chrome
@@ -192,6 +190,9 @@ extension _CaptureSyncBehaviour on _CaptureScreenState {
       _editorGeneration++; // recreate the editor with a fresh template
       _draft.reset();
     });
+    // Saving is what sends a note to the other devices. After the reset: the
+    // draft itself is held back.
+    if (captured) unawaited(_syncSaved());
   }
 
   /// Logs an interaction event without blocking the caller on the prefs
