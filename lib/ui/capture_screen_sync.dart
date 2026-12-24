@@ -9,49 +9,6 @@
 part of 'capture_screen.dart';
 
 extension _CaptureSyncBehaviour on _CaptureScreenState {
-  /// Background sync, then an image reconcile over the notes it produced.
-  /// The reconcile runs even when sync is skipped (unconfigured, offline):
-  /// images have their own login and must still upload and prefetch.
-  Future<void> _autoSync() async {
-    await _autoSyncPass();
-    await _reconcileImages();
-  }
-
-  /// Best-effort background sync: no snackbar, skips when unconfigured, and
-  /// never overlaps itself. Failures are not swallowed silently — the outcome
-  /// lands in the status line so drift can't go unnoticed for days.
-  Future<void> _autoSyncPass() async {
-    final settings = _settings;
-    if (siteApp || _autoSyncing || settings == null) return;
-    // Either backend counts. `isConfigured` means "has a GitHub token", so
-    // gating on it alone silently skips every sync on a device connected
-    // only to Firebase -- and once the mirror is retired that is every
-    // device.
-    if (!settings.isConfigured && await openFirebase() == null) return;
-    _autoSyncing = true;
-    try {
-      // Offline or a transient GitHub error is reported the same way as
-      // success here: no snackbar (this path must never interrupt capture),
-      // just the status line the runner has already written.
-      final outcome = await _runner.run(
-        settings: settings,
-        appSettings: widget.appSettings.value,
-        live: () => mounted,
-      );
-      if (outcome.ok) _adoptReconciledSettings(outcome.reconciled);
-      _logEvent(
-        'sync_result',
-        params: {
-          'ok': outcome.ok,
-          'auto': true,
-          if (outcome.ok) 'detail': outcome.detail,
-        },
-      );
-    } finally {
-      _autoSyncing = false;
-    }
-  }
-
   /// Applies a settings snapshot reconciled during a sync pass, when it is
   /// newer than what this screen already holds (the toggle in Settings may
   /// have written a newer value locally in between, which must win).
@@ -225,6 +182,9 @@ extension _CaptureSyncBehaviour on _CaptureScreenState {
     if (_draft.hasCapture) {
       unawaited(HapticFeedback.lightImpact());
       _captures.value++;
+      // Saving is what sends a note to the other devices; waiting for a focus
+      // change left it on this one with nothing to show for it.
+      unawaited(_autoSync());
     }
     _rebuild(() {
       // Bumping the generation remounts NoteForm, which resets the chrome

@@ -29,6 +29,7 @@ import 'package:todo/ui/note_form.dart';
 import 'package:todo/ui/notes_list_screen.dart';
 import 'package:todo/ui/settings_screen.dart';
 
+part 'capture_screen_autosync.dart';
 part 'capture_screen_images.dart';
 part 'capture_screen_sync.dart';
 part 'capture_screen_widget.dart';
@@ -37,6 +38,9 @@ class _CaptureScreenState extends State<CaptureScreen>
     with WidgetsBindingObserver {
   /// Single-flight guard so a launch sync and a background sync never overlap.
   bool _autoSyncing = false;
+
+  /// A sync was asked for while one was running; run another after it.
+  bool _autoSyncAgain = false;
 
   /// Keeps an always-current Markdown backup on local disk and recovers from
   /// it on launch (third durability layer beside sync + Android Auto Backup).
@@ -189,7 +193,10 @@ class _CaptureScreenState extends State<CaptureScreen>
       _autoSyncDebounce?.cancel();
       _autoSyncDebounce = Timer(CaptureScreen.autoSyncDebounce, _autoSync);
     } else if (state == AppLifecycleState.resumed) {
-      unawaited(_reconcileImages());
+      // Pull what the other devices saved meanwhile (reconciles images too).
+      // It pushes as well, so a pending focus-loss sync has nothing left to do.
+      _autoSyncDebounce?.cancel();
+      unawaited(_autoSync());
     }
   }
 

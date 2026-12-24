@@ -63,6 +63,10 @@ class CaptureScreen extends StatefulWidget {
   /// tests can pump exactly past it.
   static const autoSyncDebounce = Duration(seconds: 5);
 
+  /// Longest one background sync may run before it is reported as failed, so
+  /// a dead connection cannot block every later one.
+  static const autoSyncTimeout = Duration(minutes: 2);
+
   @override
   State<CaptureScreen> createState() => _CaptureScreenState();
 }
