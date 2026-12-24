@@ -20,19 +20,8 @@ trap cleanup EXIT
 # Parse version from pubspec.yaml (strip build number: 1.0.0+1 → 1.0.0)
 PKGVER="$(grep '^version:' "$SCRIPT_DIR/pubspec.yaml" | sed 's/^version:[[:space:]]*//' | sed 's/+.*//')"
 
-echo "==> Building todo $PKGVER (Flutter web release)..."
-cd "$SCRIPT_DIR"
-flutter build web --release
-
-echo "==> Compiling the desktop wrapper..."
-# AOT-compiled so the installed package needs no Dart SDK at run time.
-# `dart build cli`, not `dart compile exe`: the package pulls in dependencies
-# with native build hooks (sqlite3, objective_c), which `dart compile` refuses
-# to handle even though the wrapper itself uses none of them.
-# --target is required since bin/ also holds the todo_note CLI: with two
-# entry points `dart build cli` refuses to guess and the install aborts.
-rm -rf "$SCRIPT_DIR/build/cli"
-dart build cli -t "$SCRIPT_DIR/bin/todo_desktop.dart" -o "$SCRIPT_DIR/build/cli"
+echo "==> Building todo $PKGVER (web bundle and desktop wrapper)..."
+"$SCRIPT_DIR/scripts/build_desktop.sh"
 
 echo "==> Generating PKGBUILD..."
 # pkgname is 'todo-flutter', NOT 'todo': the AUR already ships an unrelated

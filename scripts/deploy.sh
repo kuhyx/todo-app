@@ -124,6 +124,13 @@ deploy_desktop() {
     fi
     sudo -n true 2>/dev/null ||
         { fail desktop "sudo needs a password; run: ! $ROOT/install_arch.sh"; return; }
+    # One capped scope per stage: the whole build in one ran past capped.sh's
+    # 60 s and was killed. A finished stage is kept, so a rerun continues.
+    local stage
+    while IFS= read -r stage; do
+        heavy "$ROOT/scripts/build_desktop.sh" "$stage" </dev/null ||
+            { fail desktop "build stage $stage failed"; return; }
+    done < <("$ROOT/scripts/build_desktop.sh" --list)
     heavy "$ROOT/install_arch.sh" || { fail desktop "install_arch.sh failed"; return; }
     if desktop_versions_match "$want"; then
         say desktop "ok: todo-flutter $want installed"
