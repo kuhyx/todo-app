@@ -184,11 +184,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.6.5"
-      resolved-ref: "53c3e3f62404c0c76b6d634c4a73304dbe53577c"
+      ref: "design_system-v0.6.7"
+      resolved-ref: a162fa4147585156c254f9013d2e8781d89cfb19
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.6.4"
+    version: "0.6.7"
   dev_build:
     dependency: transitive
     description:
@@ -1158,11 +1158,11 @@ packages:
     dependency: "direct main"
     description:
       path: sync_settings_ui
-      ref: "sync_settings_ui-v0.8.9"
-      resolved-ref: "04f5a5bc57951a064f59f5e92905ccecf0785b6a"
+      ref: "sync_settings_ui-v0.8.10"
+      resolved-ref: "170ef58a3907b789654201b4475ca76d3606b7ee"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.8.9"
+    version: "0.8.10"
   synchronized:
     dependency: transitive
     description:
