@@ -210,24 +210,34 @@ class LiveNotes {
   /// Merges everything the other devices have sent, unless the stream is
   /// already bringing it in.
   Future<void> pull() => _serial(() async {
-    if (_connected.isRunning) return;
+    if (connected) return;
     final link = await _linked();
     if (link != null) await merge(await link.fetch().timeout(_requestLimit));
   });
 
+  /// Whether the stream is up, so the others' changes come in by themselves.
+  bool get connected => _connected.isRunning;
+
   /// Sends every local change not sent yet. Never throws; a failed send is
-  /// tried again on the next change or reconnect.
-  Future<void> flush() => _serial(() async {
+  /// tried again on the next change or reconnect. False when something is
+  /// left to the full sync.
+  Future<bool> flush() async {
+    var sent = false;
+    await _serial(() async => sent = await _flush());
+    return sent;
+  }
+
+  Future<bool> _flush() async {
     final held = heldBack?.call();
     final due = _ownClocks()
       ..removeWhere((id, hlc) {
         final done = _handled[id];
         return id == held || (done != null && done >= hlc);
       });
-    if (due.isEmpty) return;
+    if (due.isEmpty) return true;
     if (due.length <= bulk) {
       final link = await _linked();
-      if (link == null) return;
+      if (link == null) return false;
       final local = repository.exportLog();
       await link
           .send([for (final id in due.keys) local[id]!], repository.nodeId)
@@ -235,7 +245,8 @@ class LiveNotes {
       _entries.addAll(due);
     }
     _handled.addAll(due);
-  });
+    return due.length <= bulk;
+  }
 
   /// Own entries a full sync starting now will contain; for [settle].
   Map<String, Hlc> get marks => Map.of(_entries);

@@ -12,11 +12,14 @@
 # nothing when it is stopped. Here Flutter builds only a placeholder app, which
 # gives the real assets, index.html and bootstrap; the app itself goes through
 # dart2js's own stages, with the compiler flags Flutter used for the
-# placeholder and the -O4 of a release build. Its sources are compiled in three
+# placeholder and the -O4 of a release build. Its sources are compiled in four
 # parts, as 99 % of them are packages that only change with pubspec.lock.
 #
+#   sdk       Flutter's own web compiler, downloaded once per Flutter version
+#   deps      flutter pub get
 #   shell     flutter build web of the placeholder; its log holds the flags
-#   flutter   Flutter itself -> flutter.dill
+#   widgets   Flutter up to its widgets library -> widgets.dill
+#   flutter   the rest of Flutter, on top of that -> flutter.dill
 #   packages  the packages the app imports, on top of that -> packages.dill
 #   app       lib/, on top of that -> app.dill (complete)
 #   world, infer, codegen0, codegen1, emit    app.dill -> main.dart.js
@@ -33,7 +36,7 @@ readonly ROOT
 readonly OUT="$ROOT/build/web_stages"
 VERSION="$(sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' "$ROOT/pubspec.yaml")"
 readonly VERSION
-readonly STAGES=(shell flutter packages app world infer codegen0 codegen1 emit assemble wrapper)
+readonly STAGES=(sdk deps shell widgets flutter packages app world infer codegen0 codegen1 emit assemble wrapper)
 
 die() { echo "[build_desktop] FAIL: $1" >&2; exit 1; }
 
@@ -49,6 +52,9 @@ key_of() {
         # version.json use it, so everything before is kept between commits.
         flutter) echo "$(hash_of pubspec.lock scripts/build_desktop.sh scripts/build_desktop_inputs.py)" \
             "$(grep -v '^version:' "$ROOT/pubspec.yaml" | sha256sum | cut -d' ' -f1) $(flutter_revision)" ;;
+        sdk) flutter_revision ;;
+        deps) key_of flutter ;;
+        widgets) key_of flutter ;;
         shell) echo "$(key_of flutter) $(hash_of LICENSE web assets)" ;;
         packages) echo "$(key_of flutter) $(inputs imports lib/main.dart | sha256sum | cut -d' ' -f1)" ;;
         wrapper) echo "$(hash_of pubspec.yaml pubspec.lock bin lib) $(flutter_revision)" ;;
@@ -99,9 +105,12 @@ make_placeholder() {
     inputs graph "$dir/.dart_tool/package_graph.json"
 }
 
+stage_sdk() { flutter precache --web; }
+
+# Also writes the app's real plugin registrant, .dart_tool/dartpad/.
+stage_deps() { flutter pub get; }
+
 stage_shell() {
-    # Also writes the app's real plugin registrant, .dart_tool/dartpad/.
-    flutter pub get >"$OUT/shell.log" 2>&1 || { tail -n 20 "$OUT/shell.log" >&2; return 1; }
     make_placeholder || return 1
     # Icon fonts stay whole: Flutter would shrink them to the placeholder's
     # icons, i.e. none. They are read from localhost, so size hardly matters.
@@ -123,12 +132,16 @@ compile_dart() {
     "${DART2JS[@]}" --packages="$ROOT/.dart_tool/package_config.json" --cfe-only \
         --sources="$2" ${3:+--dill-dependencies="$3"} -o "$OUT/$1.dill" "$2"
 }
+stage_widgets() {
+    printf "import 'package:flutter/widgets.dart';\nvoid main() {}\n" >"$OUT/widgets.dart"
+    compile_dart widgets "$OUT/widgets.dart"
+}
 stage_flutter() {
     printf "import 'package:flutter/%s.dart';\n" cupertino material >"$OUT/flutter.dart"
     printf "import 'package:%s/%s.dart';\n" flutter_localizations{,} flutter_web_plugins{,} \
         >>"$OUT/flutter.dart"
     echo 'void main() {}' >>"$OUT/flutter.dart"
-    compile_dart flutter "$OUT/flutter.dart"
+    compile_dart flutter "$OUT/flutter.dart" "$OUT/widgets.dill"
 }
 stage_packages() {
     inputs imports lib/main.dart "$OUT/entry/web_plugin_registrant.dart" >"$OUT/packages.dart" &&
@@ -174,11 +187,13 @@ run_stage() {
         echo "[build_desktop] $stage: up to date"
         return
     fi
-    # Every stage but the first and the independent wrapper needs the one
+    # Every stage but the first two and the independent wrapper needs the one
     # before it, built from these same sources.
     case "$stage" in
-        shell | wrapper) ;;
-        flutter) previous=shell ;;
+        sdk | deps | wrapper) ;;
+        shell) previous=deps ;;
+        widgets) previous=shell ;;
+        flutter) previous=widgets ;;
         packages) previous=flutter ;;
         app) previous=packages ;;
         world) previous=app ;;
@@ -191,7 +206,7 @@ run_stage() {
     if [[ -n "$previous" ]]; then
         [[ "$(cat "$OUT/$previous.key" 2>/dev/null)" == "$(key_of "$previous")" ]] ||
             die "$stage needs $previous first"
-        read_flutter_command
+        [[ $stage == shell ]] || read_flutter_command
     fi
     rm -f "$marker"
     "stage_$stage" || die "$stage"

@@ -90,7 +90,9 @@ done
 
 echo "==> Installing package via makepkg..."
 cd "$WORK_DIR"
-makepkg -sif --noconfirm
+# Uncompressed: the package is installed right here and thrown away, and the
+# system's zstd -20 took most of a minute on a busy PC.
+PKGEXT=.pkg.tar makepkg -sif --noconfirm
 
 # Remove stale wrappers that shadow /usr/bin/todo from the package.
 # ~/.local/bin and /usr/local/bin both precede /usr/bin in PATH.

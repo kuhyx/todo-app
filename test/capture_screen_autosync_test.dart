@@ -132,7 +132,12 @@ void main() {
       requests++;
       return Completer<http.Response>().future;
     });
-    await pumpCapture(tester, prefs: configuredPrefs, httpClient: client);
+    await pumpCapture(
+      tester,
+      prefs: configuredPrefs,
+      repository: _ExportingRepository(),
+      httpClient: client,
+    );
     await _settle(tester);
     await tester.pump(CaptureScreen.autoSyncTimeout);
     await _settle(tester);

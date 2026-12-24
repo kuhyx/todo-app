@@ -60,7 +60,8 @@ mcp/install.sh              # build + install the unit
 systemctl --user enable --now todo-mcp.service
 ```
 
-Deploy a new build: `mcp/install.sh` (restarts a running unit).
+Deploy a new build: `mcp/install.sh` (restarts a running unit), or
+`scripts/deploy.sh mcp`, which also checks the live server.
 Revoke a token: delete its line in `tokens`; no restart needed. The file is
 loaded once and re-read when its mtime or size changes; a read error (or a
 deleted file) keeps the last good set, and before any good load the answer is

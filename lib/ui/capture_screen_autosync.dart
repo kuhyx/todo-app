@@ -62,11 +62,33 @@ extension _CaptureAutoSync on _CaptureScreenState {
     }
   }
 
-  /// Sends the saved note by itself first: the full pass is megabytes, and
-  /// packing them would hold the note back.
+  /// Sends the saved note by itself; the full pass comes later, or at once
+  /// when the note could not go out that way.
   Future<void> _syncSaved() async {
-    await _live.flush().timeout(CaptureScreen.liveLimit, onTimeout: () {});
-    if (mounted) await _autoSync();
+    final sent = await _live.flush().timeout(
+      CaptureScreen.liveLimit,
+      onTimeout: () => false,
+    );
+    if (!mounted) return;
+    if (sent) {
+      _syncWhenQuiet();
+    } else {
+      await _autoSync();
+    }
+  }
+
+  /// Runs the full pass once nothing was saved or typed for a while. In a
+  /// browser its packing blocks the app for seconds, and a note saved or
+  /// received meanwhile would wait for it. Leaving the app runs it earlier.
+  void _syncWhenQuiet() {
+    _autoSyncDebounce?.cancel();
+    _autoSyncDebounce = Timer(CaptureScreen.quietSyncDelay, () {
+      if (_draft.id == null) {
+        unawaited(_autoSync());
+      } else {
+        _syncWhenQuiet();
+      }
+    });
   }
 
   bool get _inForeground =>

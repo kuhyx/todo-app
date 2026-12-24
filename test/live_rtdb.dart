@@ -23,6 +23,9 @@ class LiveRtdb {
   /// Bodies of the writes, in order.
   final List<Map<String, dynamic>> patches = [];
 
+  /// Requests that were not about the live entries: a full sync's.
+  int otherRequests = 0;
+
   /// Status the next stream requests are answered with.
   int streamStatus = 200;
 
@@ -36,6 +39,7 @@ class LiveRtdb {
     request,
     body,
   ) async {
+    if (!request.url.path.contains('live-e2e')) otherRequests++;
     if (request.method == 'PATCH') {
       final changes =
           jsonDecode(await body.bytesToString()) as Map<String, dynamic>;

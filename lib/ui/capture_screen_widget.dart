@@ -67,6 +67,10 @@ class CaptureScreen extends StatefulWidget {
   /// a dead connection cannot block every later one.
   static const autoSyncTimeout = Duration(minutes: 2);
 
+  /// How long after a save, or after coming back, the full sync waits while
+  /// notes travel by themselves.
+  static const quietSyncDelay = Duration(seconds: 30);
+
   /// Longest a full sync waits for the saved note to go out by itself.
   static const liveLimit = Duration(seconds: 3);
 

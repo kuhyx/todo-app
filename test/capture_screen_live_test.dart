@@ -44,7 +44,8 @@ void main() {
     final repository = (await tester.runAsync(
       () => NoteRepository.openInMemory(nodeId: 'pc'),
     ))!;
-    SharedPreferences.setMockInitialValues({});
+    // A GitHub token is what lets full syncs run here.
+    SharedPreferences.setMockInitialValues({'sync.token': 'x'});
     installFakeSecureStorage(initial: _key);
     await tester.pumpWidget(
       MaterialApp(
@@ -91,6 +92,20 @@ void main() {
       await tester.runAsync(phone.texts),
       contains(contains('from the pc')),
     );
+
+    // The full sync, which blocks a browser for seconds, waits for quiet:
+    // while something is being typed it does not start.
+    final before = db.otherRequests;
+    bool full() => db.otherRequests > before;
+    await tester.enterText(find.byType(TextField).first, 'still typing');
+    await tester.pump(CaptureScreen.quietSyncDelay * 1.5);
+    expect(full(), isFalse);
+    await tester.tap(find.byIcon(Icons.check));
+    await run(() => db.entries.keys.where((n) => n.endsWith('@pc')).length > 1);
+    await tester.pump(CaptureScreen.quietSyncDelay ~/ 2);
+    expect(full(), isFalse);
+    await tester.pump(CaptureScreen.quietSyncDelay);
+    await run(full);
 
     // And the other way round: it shows here without any sync.
     await tester.runAsync(() async {

@@ -73,9 +73,13 @@ heavy() {
 mcp_pid() { systemctl --user show -p MainPID --value "$MCP_UNIT" 2>/dev/null || echo 0; }
 
 deploy_mcp() {
-    local old_pid new_pid out
+    local old_pid new_pid out stage
     old_pid="$(mcp_pid)"
-    heavy "$ROOT/mcp/install.sh" || { fail mcp "mcp/install.sh failed"; return; }
+    # One capped scope per stage, as for the desktop build below.
+    while IFS= read -r stage; do
+        heavy "$ROOT/mcp/install.sh" "$stage" </dev/null ||
+            { fail mcp "mcp/install.sh $stage failed"; return; }
+    done < <("$ROOT/mcp/install.sh" --list)
     # install.sh only restarts a running unit; make sure it is enabled + up.
     systemctl --user enable --now "$MCP_UNIT" >/dev/null 2>&1 ||
         { fail mcp "cannot start $MCP_UNIT"; return; }
@@ -88,7 +92,7 @@ deploy_mcp() {
     fi
     [[ -s "$MCP_TOKEN" ]] || { fail mcp "no client token at $MCP_TOKEN"; return; }
     out="$(python3 "$ROOT/mcp/verify_mcp.py" "$MCP_URL" \
-        --token-file "$MCP_TOKEN" --wait 20 2>&1)" ||
+        --token-file "$MCP_TOKEN" --wait 90 2>&1)" ||
         { fail mcp "live check: $out"; return; }
     say mcp "ok: pid $new_pid, ${out//$'\n'/, }"
 }

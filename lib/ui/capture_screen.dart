@@ -104,8 +104,8 @@ class _CaptureScreenState extends State<CaptureScreen>
     onReconnected: () => unawaited(_autoSync()),
   );
 
-  /// Debounces focus-loss sync triggers so desktop alt-tab flicker doesn't
-  /// hammer GitHub with a request per focus change.
+  /// The full sync still to come: after a save, or debounced after a focus
+  /// loss so alt-tab flicker doesn't cost a request per focus change.
   Timer? _autoSyncDebounce;
 
   /// When this session started, for the duration on the `app_close` event.
@@ -212,9 +212,14 @@ class _CaptureScreenState extends State<CaptureScreen>
     } else if (state == AppLifecycleState.resumed) {
       // Pull what the other devices saved meanwhile (reconciles images too).
       // It pushes as well, so a pending focus-loss sync has nothing left to do.
+      // With the stream still up those notes are here already.
       _autoSyncDebounce?.cancel();
-      _live.start();
-      unawaited(_autoSync());
+      if (_live.connected) {
+        _syncWhenQuiet();
+      } else {
+        _live.start();
+        unawaited(_autoSync());
+      }
     }
   }
 
