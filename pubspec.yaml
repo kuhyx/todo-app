@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.137+1
+version: 1.0.138+1
 
 environment:
   sdk: ^3.12.2
@@ -74,10 +74,10 @@ dependencies:
       ref: google_account_token-v0.1.0
       path: google_account_token
   http: 1.7.0
-  idb_shim: 2.11.5
+  idb_shim: 2.11.7
   # Re-encodes attached images (resize, EXIF strip) in pure Dart, so the
   # phone and the desktop wrapper share one code path.
-  image: 4.13.1
+  image: 4.14.0
   # Camera + gallery picks for image attachments on Android.
   image_picker: 1.2.4
   # kuhy's logo credit, shown at the end of Settings.
