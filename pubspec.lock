@@ -185,7 +185,7 @@ packages:
     description:
       path: design_system
       ref: "design_system-v0.5.3"
-      resolved-ref: 93994789ce9ce6752df47f817b8d71093346844c
+      resolved-ref: "93994789ce9ce6752df47f817b8d71093346844c"
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.5.3"
@@ -600,7 +600,7 @@ packages:
     description:
       path: "kuhy_credit/flutter"
       ref: "kuhy-credit-v0.3.7"
-      resolved-ref: 3b3759a117d3b5d2d93a81660e0f2b006447e7b2
+      resolved-ref: "3b3759a117d3b5d2d93a81660e0f2b006447e7b2"
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.3.7"
