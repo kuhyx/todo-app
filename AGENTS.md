@@ -52,7 +52,7 @@ and sync peer-to-peer through a GitHub repo used as dumb storage.
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
-- deploy: `scripts/deploy.sh` (MCP service, desktop pacman package, phone release; exits non-zero unless every health check passes)
+- deploy: `scripts/deploy.sh` (MCP service, desktop pacman package, phone build on kuhy's app store, which the phone installs without a cable; exits non-zero unless every health check passes)
 
 ## Architecture
 
