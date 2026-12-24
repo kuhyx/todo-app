@@ -1,0 +1,4 @@
+# One compile for all files, which the board's build wrapper reads: the whole suite took 65-147 s in one call.
+# buildlock: one-compile
+# Its 140 files go in four parts instead of three.
+# buildlock: files-per-part=35
