@@ -65,72 +65,74 @@ class NoteGridTile extends StatelessWidget {
       onLongPress: onActions,
       selected: selected,
       padding: EdgeInsets.zero,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: accentFor(scheme), width: 4)),
-        ),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.sm,
-          AppSpacing.xs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Expanded: a big text scale shortens the title, never overflows.
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      title.isEmpty ? kEmptyTitle : title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: closed ? scheme.onSurfaceVariant : null,
-                        decoration: closed ? TextDecoration.lineThrough : null,
+      child: AppQuote(
+        color: accentFor(scheme),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            0,
+            AppSpacing.sm,
+            AppSpacing.sm,
+            AppSpacing.xs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Expanded: a big text scale shortens the title, never overflows.
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title.isEmpty ? kEmptyTitle : title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: closed ? scheme.onSurfaceVariant : null,
+                          decoration: closed
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
                       ),
                     ),
+                    if (selected)
+                      Icon(
+                        Icons.check_circle,
+                        size: 20,
+                        color: scheme.primary,
+                        semanticLabel: 'Selected',
+                      ),
+                  ],
+                ),
+              ),
+              if (note.repoName case final repo?)
+                Text(
+                  repo,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: cue?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              Row(
+                children: [
+                  // Shape + the tile's accent border carry status/priority;
+                  // the enum words survive only as spoken labels.
+                  Icon(
+                    statusIcon(note.status),
+                    size: 14,
+                    color: scheme.onSurfaceVariant,
+                    semanticLabel: note.status.label,
                   ),
-                  if (selected)
-                    Icon(
-                      Icons.check_circle,
-                      size: 20,
-                      color: scheme.primary,
-                      semanticLabel: 'Selected',
-                    ),
+                  const Spacer(),
+                  Icon(
+                    priorityIcon(note.priority),
+                    size: 14,
+                    color: accentFor(scheme),
+                    semanticLabel: note.priority.label,
+                  ),
                 ],
               ),
-            ),
-            if (note.repoName case final repo?)
-              Text(
-                repo,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: cue?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            Row(
-              children: [
-                // Shape + the tile's accent border carry status/priority;
-                // the enum words survive only as spoken labels.
-                Icon(
-                  statusIcon(note.status),
-                  size: 14,
-                  color: scheme.onSurfaceVariant,
-                  semanticLabel: note.status.label,
-                ),
-                const Spacer(),
-                Icon(
-                  priorityIcon(note.priority),
-                  size: 14,
-                  color: accentFor(scheme),
-                  semanticLabel: note.priority.label,
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

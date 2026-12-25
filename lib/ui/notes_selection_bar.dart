@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/note.dart';
@@ -59,9 +60,8 @@ class _NotesSelectionBarState extends State<NotesSelectionBar> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final refused = _flash?.isActive ?? false;
-    return Material(
+    return AppPanel(
       key: const ValueKey('selection-bar'),
-      color: scheme.surfaceContainer,
       child: SafeArea(
         top: false,
         child: Row(

@@ -2,6 +2,7 @@
 /// saying why it is not here yet. Tapping opens it full screen.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/attachments/image_store_api.dart';
@@ -38,7 +39,7 @@ class ImageEmbed extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       button: source is! MissingImageSource,
-      child: GestureDetector(
+      child: AppPhoto(
         onTap: source is MissingImageSource
             ? null
             : () => Navigator.of(context).push<void>(
@@ -48,24 +49,21 @@ class ImageEmbed extends StatelessWidget {
                   name: '/image',
                 ),
               ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              picture,
-              if (store.isPending(ref))
-                const Positioned(
-                  right: 4,
-                  top: 4,
-                  child: Icon(
-                    Icons.cloud_upload_outlined,
-                    size: 18,
-                    semanticLabel: kImageWaitingToUpload,
-                  ),
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            picture,
+            if (store.isPending(ref))
+              const Positioned(
+                right: 4,
+                top: 4,
+                child: Icon(
+                  Icons.cloud_upload_outlined,
+                  size: 18,
+                  semanticLabel: kImageWaitingToUpload,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
