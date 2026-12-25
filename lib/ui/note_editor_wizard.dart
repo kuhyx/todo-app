@@ -9,6 +9,7 @@
 /// make sense before there is anything to guide.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/note.dart';
@@ -87,7 +88,7 @@ class _NoteEditorWizardState extends State<NoteEditorWizard> {
 
   List<Widget> _priorityStep() {
     return [
-      DropdownButtonFormField<Priority>(
+      AppMenuField<Priority>(
         initialValue: _priority,
         decoration: const InputDecoration(
           prefixIcon: Icon(kPriorityHeadingIcon, semanticLabel: 'Priority'),
@@ -114,7 +115,7 @@ class _NoteEditorWizardState extends State<NoteEditorWizard> {
   List<Widget> _templateStep() {
     final templates = NoteTemplate.all.where((t) => !t.isFreeform).toList();
     return [
-      DropdownButtonFormField<String>(
+      AppMenuField<String>(
         initialValue: _template.id,
         decoration: const InputDecoration(
           prefixIcon: Icon(Icons.description, semanticLabel: 'Template'),

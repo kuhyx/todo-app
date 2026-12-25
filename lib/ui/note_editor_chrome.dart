@@ -6,6 +6,7 @@
 /// built in Preview and Raw.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/note_template.dart';
@@ -41,7 +42,7 @@ class NoteEditorChrome extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        DropdownButtonFormField<String>(
+        AppMenuField<String>(
           initialValue: template.id,
           decoration: const InputDecoration(
             // A prefix, not a floating label: a floated icon sat on the

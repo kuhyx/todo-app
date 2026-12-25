@@ -5,6 +5,7 @@
 /// two cannot drift apart. Public only because Dart privacy is library-scoped.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/note.dart';
@@ -47,9 +48,8 @@ class MetaDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<T>(
+    return AppMenuField<T>(
       initialValue: value,
-      isExpanded: true,
       decoration: InputDecoration(
         prefixIcon: Icon(heading, semanticLabel: semanticLabel),
       ),
