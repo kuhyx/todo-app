@@ -2,3 +2,5 @@
 # buildlock: one-compile
 # Its 140 files go in four parts instead of three.
 # buildlock: files-per-part=35
+# The files of a part compile as one program, also in a coverage run: that one took 103-135 s with a program per file.
+# buildlock: one-bundle-coverage
