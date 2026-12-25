@@ -99,7 +99,7 @@ class _NoteActionsSheetState extends State<NoteActionsSheet> {
               NoteTaskDetails(note: widget.note),
               const SizedBox(height: 16),
               Align(
-                child: IconButton.outlined(
+                child: IconButton(
                   tooltip: 'delete',
                   style: AppButton.tinted(AppButtonTone.danger),
                   icon: const Icon(

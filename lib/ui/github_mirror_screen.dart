@@ -211,7 +211,7 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              IconButton.outlined(
+              IconButton(
                 tooltip: 'test',
                 onPressed: _testing ? null : _test,
                 icon: _testing

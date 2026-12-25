@@ -47,24 +47,19 @@ class MetaDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InputDecorator(
+    return DropdownButtonFormField<T>(
+      initialValue: value,
+      isExpanded: true,
       decoration: InputDecoration(
         prefixIcon: Icon(heading, semanticLabel: semanticLabel),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          isDense: true,
-          isExpanded: true,
-          items: [
-            for (final v in values)
-              DropdownMenuItem<T>(value: v, child: glyphOf(v)),
-          ],
-          onChanged: (v) {
-            if (v != null) onChanged(v);
-          },
-        ),
-      ),
+      items: [
+        for (final v in values)
+          DropdownMenuItem<T>(value: v, child: glyphOf(v)),
+      ],
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
     );
   }
 }
