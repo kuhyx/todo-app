@@ -1,0 +1,78 @@
+// Compiles the Dart code beside the rest of the build, not after and before it. Gradle runs one task of a project at
+// a time, so `compileFlutterBuild<Variant>` (25 s) held :app while R8, dex and packaging (15 s) queued behind it, and
+// a release build held one of this PC's three build slots for over 60 s. In a Gradle worker the same Flutter task
+// gives :app back while it runs, and it starts once :app is configured, while Gradle still configures the plugins.
+// The APK is the same: no step is skipped.
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
+
+interface DartCompileParams extends WorkParameters { Property<String> getTask() }
+
+abstract class DartCompile implements WorkAction<DartCompileParams> {
+    static final Map<String, Runnable> RUNS = new ConcurrentHashMap<>()
+
+    void execute() { RUNS.remove(parameters.task.get()).run() }
+}
+
+abstract class Workers {
+    @javax.inject.Inject abstract WorkerExecutor getExecutor()
+}
+
+// Gradle clears a task's old outputs right before its first run in a build dir. An early compile that had finished by
+// then lost its files: the depfile names them all (`<outputs>: <inputs>`).
+class Outputs {
+    static boolean complete(File depfile) {
+        if (!depfile.exists()) return false
+        def names = depfile.text.split(/(?<!\\): ?/, 2)[0].split(/(?<!\\) /).findAll { it }
+        return names && names.every { new File(it.replace("\\ ", " ")).exists() }
+    }
+}
+
+def workers = objects.newInstance(Workers).executor
+def early = new ConcurrentHashMap<String, FutureTask>()
+
+afterEvaluate {
+    def asked = gradle.startParameter.dryRun ? [] : gradle.startParameter.taskNames.collect { it.split(":").last() }
+    asked.findAll { it ==~ /assemble(Debug|Profile|Release)/ }.unique().each {
+        def compile = tasks.findByName("compileFlutterBuild" + it.substring("assemble".length()))
+        if (compile == null) return
+        early[compile.path] = new FutureTask({ compile.build() }, null)
+        new Thread(early[compile.path], "early $compile.path").start()
+    }
+}
+
+tasks.matching { it.name.startsWith("compileFlutterBuild") }.configureEach { compile ->
+    compile.actions = []
+    compile.doLast {
+        DartCompile.RUNS.put(compile.path, {
+            def started = early.remove(compile.path)
+            try {
+                started?.get()
+            } catch (ExecutionException failed) {
+                throw failed.cause
+            }
+            if (started == null || !Outputs.complete(new File(compile.intermediateDir, "flutter_build.d"))) compile.build()
+        } as Runnable)
+        workers.noIsolation().submit(DartCompile) { it.task.set(compile.path) }
+    }
+}
+
+// First in line for a worker, before the plugin projects take them all. shouldRunAfter only orders: nothing waits
+// for the compile, and it joins no build that did not have it.
+def app = project
+rootProject.allprojects { other ->
+    other.tasks.named { it ==~ /pre(Debug|Profile|Release)Build/ }.configureEach { pre ->
+        def variant = pre.name.substring(3, pre.name.length() - 5)
+        pre.shouldRunAfter(app.tasks.named { it == "compileFlutterBuild$variant" })
+    }
+}
+
+// `flutter build apk` runs assemble in every module, so each plugin also packed an AAR (annotations, lint jar, stripped
+// libraries) that no one uses: the app takes a plugin's classes and resources directly. Only the app assembles. The
+// Android plugin adds these dependencies late, so they go once every project is evaluated.
+gradle.projectsEvaluated {
+    rootProject.subprojects.findAll { it != app }.each { other ->
+        other.tasks.named { it ==~ /assemble(Debug|Profile|Release)/ }.configureEach { dependsOn = [] }
+    }
+}
