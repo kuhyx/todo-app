@@ -46,13 +46,17 @@ tasks.matching { it.name.startsWith("compileFlutterBuild") }.configureEach { com
     compile.actions = []
     compile.doLast {
         DartCompile.RUNS.put(compile.path, {
+            // The early run is a head start only. Gradle clears the old outputs when this task starts, and a compile
+            // that is writing them right then fails ("Could not write file"). This run comes after that: it decides.
             def started = early.remove(compile.path)
+            def ready = started != null
             try {
                 started?.get()
-            } catch (ExecutionException failed) {
-                throw failed.cause
+            } catch (ExecutionException cleared) {
+                logger.info("The early $compile.path failed, so it runs again", cleared.cause)
+                ready = false
             }
-            if (started == null || !Outputs.complete(new File(compile.intermediateDir, "flutter_build.d"))) compile.build()
+            if (!ready || !Outputs.complete(new File(compile.intermediateDir, "flutter_build.d"))) compile.build()
         } as Runnable)
         workers.noIsolation().submit(DartCompile) { it.task.set(compile.path) }
     }
