@@ -26,10 +26,34 @@ class _Wedged extends CliSession {
       Completer<SyncResult>().future;
 }
 
-int _openFds() {
+/// The sockets this process holds, at either end, on the server's [port]. Only
+/// those: other test files run in this process at the same time, and they and
+/// the test engine open files and sockets of their own.
+int _openSockets(int port) {
+  final held = <String>{};
+  for (final fd in _fds()) {
+    try {
+      held.add(fd.targetSync());
+    } on FileSystemException {
+      // Closed since the list was read.
+    }
+  }
+  final end = ':${port.toRadixString(16).toUpperCase().padLeft(4, '0')}';
+  return File('/proc/self/net/tcp')
+      .readAsLinesSync()
+      .skip(1)
+      .map((line) => line.trim().split(RegExp(' +')))
+      .where((row) => row[1].endsWith(end) || row[2].endsWith(end))
+      .where((row) => held.contains('socket:[${row[9]}]'))
+      .length;
+}
+
+List<Link> _fds() {
   while (true) {
     try {
-      return Directory('/proc/self/fd').listSync(followLinks: false).length;
+      return Directory(
+        '/proc/self/fd',
+      ).listSync(followLinks: false).whereType<Link>().toList();
     } on PathNotFoundException {
       // A socket closed while the list was being read: read it again.
     }
@@ -128,12 +152,13 @@ void main() {
     client.close(force: true);
   }
 
-  Future<void> expectFdsBackTo(int baseline) async {
+  Future<void> expectSocketsBackTo(int baseline) async {
     final end = DateTime.now().add(const Duration(seconds: 5));
-    while (_openFds() > baseline && DateTime.now().isBefore(end)) {
+    while (_openSockets(server.uri.port) > baseline &&
+        DateTime.now().isBefore(end)) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
-    expect(_openFds(), lessThanOrEqualTo(baseline));
+    expect(_openSockets(server.uri.port), lessThanOrEqualTo(baseline));
   }
 
   test('[T-fd-leak] aborted requests against a wedged call free their '
@@ -141,13 +166,14 @@ void main() {
     await start(callTimeout: const Duration(hours: 1));
     final session = await open();
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    final baseline = _openFds();
+    final baseline = _openSockets(server.uri.port);
+    expect(baseline, isPositive, reason: 'the server listens on one');
 
     for (var i = 0; i < 12; i++) {
       await callAndAbort(session);
     }
 
-    await expectFdsBackTo(baseline);
+    await expectSocketsBackTo(baseline);
     // The server still answers afterwards.
     expect((await post(_init)).$1, 200);
   });
