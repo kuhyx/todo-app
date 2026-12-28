@@ -43,6 +43,9 @@ afterEvaluate {
 }
 
 tasks.matching { it.name.startsWith("compileFlutterBuild") }.configureEach { compile ->
+    // Up to date means no action, so no wait for the early run. Flutter writes the assets again on every run of an app
+    // that lists an asset folder, and the APK then got a cut-off file (kernel_blob.bin, 0.8 of 107 MB).
+    compile.outputs.upToDateWhen { !early.containsKey(compile.path) }
     compile.actions = []
     compile.doLast {
         DartCompile.RUNS.put(compile.path, {
