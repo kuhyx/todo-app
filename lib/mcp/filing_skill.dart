@@ -46,6 +46,12 @@ Tasks for kuhy's repos live in the todo app, never in TODO*.md files.
 A task that needs kuhy's manual work has a title that starts with
 `MANUAL WORK REQUIRED: <what>`, in exactly those capitals.
 
+Its body names every step, one line each: `- 10 min: <what to do>`. No
+step takes more than 15 minutes, worst case: cut a longer one into
+several, each with a title of its own that he can do and tick alone. The
+whole task may take longer. His Tasks app shows the open steps; a step he
+did becomes `- [x] 10 min: <what to do>`.
+
 ## Closing a task
 
 - Name the task in the commit that lands its work with a trailer line

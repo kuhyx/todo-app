@@ -88,6 +88,9 @@ void main() {
     expect(parsed, front);
 
     final body = text.substring(end + 5);
+    // kuhy, 2026-12-29: no step of his work takes more than 15 minutes.
+    expect(body, contains('`- 10 min: <what to do>`'));
+    expect(body, contains('15 minutes'));
     for (final rule in [
       'add_task',
       'done_check',
