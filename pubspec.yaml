@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.158+1
+version: 1.0.159+1
 
 environment:
   sdk: ^3.12.2
@@ -38,7 +38,7 @@ dependencies:
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.10.2
+      ref: crdt_sync_flutter-v0.10.3
       path: crdt_sync_flutter
 
   # The following adds the Cupertino Icons font to your application.
@@ -79,17 +79,17 @@ dependencies:
       ref: google_account_token-v0.1.0
       path: google_account_token
   http: 1.7.0
-  idb_shim: 2.11.7
+  idb_shim: 2.11.8
   # Re-encodes attached images (resize, EXIF strip) in pure Dart, so the
   # phone and the desktop wrapper share one code path.
-  image: 4.14.0
+  image: 4.15.1
   # Camera + gallery picks for image attachments on Android.
   image_picker: 1.2.4
   # kuhy's logo credit, shown at the end of Settings.
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.7
+      ref: kuhy-credit-v0.4.4
       path: kuhy_credit/flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; the shared UI
   # packages (design_system, sync_settings_ui) sit on material_ui, so the app
