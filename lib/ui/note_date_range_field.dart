@@ -7,6 +7,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Glyph for "created" (a note added), shared by the filter and sort menus.
@@ -18,7 +19,7 @@ const IconData kUpdatedIcon = Icons.update;
 /// A labelled date range shown as one preset menu plus a custom picker.
 ///
 /// One-word tooltips on hover/long-press per textgate rule.
-class DateRangeField extends StatelessWidget {
+class DateRangeField extends StatefulWidget {
   /// Creates a labelled date-range control.
   const DateRangeField({
     required this.icon,
@@ -44,26 +45,43 @@ class DateRangeField extends StatelessWidget {
   /// Called with the new (from, to); either may be null to clear.
   final void Function(DateTime? from, DateTime? to) onChanged;
 
-  bool get _hasRange => from != null || to != null;
+  @override
+  State<DateRangeField> createState() => _DateRangeFieldState();
+}
+
+class _DateRangeFieldState extends State<DateRangeField> {
+  /// How many custom ranges were called off. Each one makes the field anew:
+  /// it shows the pick at once, and "custom" was not picked after all.
+  int _cancelled = 0;
+
+  DateTime? get _from => widget.from;
+  DateTime? get _to => widget.to;
+
+  bool get _hasRange => _from != null || _to != null;
 
   /// Sets a preset range of the last [days] days ending today.
   void _applyDays(int days) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    onChanged(today.subtract(Duration(days: days - 1)), today);
+    widget.onChanged(today.subtract(Duration(days: days - 1)), today);
   }
 
-  Future<void> _pickCustom(BuildContext context) async {
+  Future<void> _pickCustom() async {
     final now = DateTime.now();
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2020),
       lastDate: DateTime(now.year + 1, 12, 31),
-      initialDateRange: (from != null && to != null)
-          ? DateTimeRange(start: from!, end: to!)
-          : null,
+      initialDateRange: switch ((_from, _to)) {
+        (final start?, final end?) => DateTimeRange(start: start, end: end),
+        _ => null,
+      },
     );
-    if (picked != null) onChanged(picked.start, picked.end);
+    if (picked != null) {
+      widget.onChanged(picked.start, picked.end);
+    } else if (mounted) {
+      setState(() => _cancelled++);
+    }
   }
 
   /// Which menu entry describes the current range.
@@ -73,19 +91,19 @@ class DateRangeField extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     for (final p in _Preset.dayPresets) {
       final days = p.days!;
-      if (to == today && from == today.subtract(Duration(days: days - 1))) {
+      if (_to == today && _from == today.subtract(Duration(days: days - 1))) {
         return p;
       }
     }
     return _Preset.custom;
   }
 
-  void _select(BuildContext context, _Preset preset) {
+  void _select(_Preset preset) {
     switch (preset) {
       case _Preset.any:
-        onChanged(null, null);
+        widget.onChanged(null, null);
       case _Preset.custom:
-        unawaited(_pickCustom(context));
+        unawaited(_pickCustom());
       case _Preset.today || _Preset.week || _Preset.month:
         _applyDays(preset.days!);
     }
@@ -93,44 +111,26 @@ class DateRangeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final current = _current;
-    // A popup menu rather than DropdownButton: re-picking "Custom…" while a
-    // custom range is shown must still reopen the picker.
-    return PopupMenuButton<_Preset>(
-      tooltip: 'range',
-      onSelected: (p) => _select(context, p),
-      itemBuilder: (_) => [
-        PopupMenuItem(
-          value: _Preset.any,
-          child: Tooltip(message: 'any', child: _Preset.any.glyph()),
-        ),
-        PopupMenuItem(
-          value: _Preset.today,
-          child: Tooltip(message: 'today', child: _Preset.today.glyph()),
-        ),
-        PopupMenuItem(
-          value: _Preset.week,
-          child: Tooltip(message: 'week', child: _Preset.week.glyph()),
-        ),
-        PopupMenuItem(
-          value: _Preset.month,
-          child: Tooltip(message: 'month', child: _Preset.month.glyph()),
-        ),
-        PopupMenuItem(
-          value: _Preset.custom,
-          child: Tooltip(message: 'custom', child: _Preset.custom.glyph()),
-        ),
-      ],
-      child: InputDecorator(
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, semanticLabel: semanticLabel),
-          suffixIcon: const Icon(Icons.arrow_drop_down),
-        ),
-        child: current == _Preset.custom
-            ? Text(_rangeLabel(), style: theme.textTheme.bodyMedium)
-            : current.glyph(),
+    return AppMenuField<_Preset>(
+      key: ValueKey(_cancelled),
+      initialValue: current,
+      decoration: InputDecoration(
+        prefixIcon: Icon(widget.icon, semanticLabel: widget.semanticLabel),
       ),
+      items: [
+        for (final preset in _Preset.values)
+          DropdownMenuItem(
+            value: preset,
+            child: Tooltip(
+              message: preset.tooltip,
+              child: preset == _Preset.custom && current == preset
+                  ? Text(_rangeLabel(), overflow: TextOverflow.ellipsis)
+                  : preset.glyph(),
+            ),
+          ),
+      ],
+      onChanged: (preset) => _select(preset!),
     );
   }
 
@@ -138,7 +138,7 @@ class DateRangeField extends StatelessWidget {
   String _rangeLabel() {
     String d(DateTime? t) =>
         t == null ? '…' : '${t.year}-${_two(t.month)}-${_two(t.day)}';
-    return '${d(from)} → ${d(to)}';
+    return '${d(_from)} → ${d(_to)}';
   }
 
   String _two(int n) => n.toString().padLeft(2, '0');
@@ -146,16 +146,19 @@ class DateRangeField extends StatelessWidget {
 
 /// Entries of the range menu, in display order.
 enum _Preset {
-  any('Any', null),
-  today('Today', 1),
-  week('7 days', 7),
-  month('30 days', 30),
-  custom('Custom…', null);
+  any('Any', 'any', null),
+  today('Today', 'today', 1),
+  week('7 days', 'week', 7),
+  month('30 days', 'month', 30),
+  custom('Custom…', 'custom', null);
 
-  const _Preset(this.label, this.days);
+  const _Preset(this.label, this.tooltip, this.days);
 
   /// Spoken name only; what is painted is [glyph].
   final String label;
+
+  /// One word on a long press.
+  final String tooltip;
   final int? days;
 
   /// "Any" is an infinity sign, "today" the today-calendar, a span its day

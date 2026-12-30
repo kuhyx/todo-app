@@ -176,6 +176,31 @@ void main() {
     expect(repo.lastFilter!.createdTo, isNotNull);
   });
 
+  testWidgets('calling Custom… off leaves the preset shown and set', (
+    tester,
+  ) async {
+    final repo = await pumpList(tester, seed: [note('a', 'x')]);
+
+    await tester.tap(find.byIcon(Icons.filter_list));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await pickRange(tester, 'Created', '30 days');
+    await tester.pump(const Duration(milliseconds: 300));
+    await pickRange(tester, 'Created', 'Custom…');
+    await tester.pump(const Duration(milliseconds: 300)); // picker opens
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(spoken('30 days'), findsOneWidget);
+    expect(spoken('Custom…'), findsNothing);
+
+    await tapApply(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(repo.lastFilter!.createdFrom, isNotNull);
+  });
+
   testWidgets('per-note sheet changes priority via a chip', (tester) async {
     final repo = await pumpList(tester, seed: [note('a', 'Repriortise me')]);
 
