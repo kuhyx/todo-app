@@ -50,7 +50,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.10.0
+      ref: design_system-v0.10.1
       path: design_system
   file_picker: 13.6.3
   file_selector: 1.1.0
@@ -89,7 +89,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.8
+      ref: kuhy-credit-v0.4.9
       path: kuhy_credit/flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; the shared UI
   # packages (design_system, sync_settings_ui) sit on material_ui, so the app
