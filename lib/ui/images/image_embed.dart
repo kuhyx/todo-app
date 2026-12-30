@@ -12,12 +12,6 @@ import 'package:todo/ui/app_route.dart';
 import 'package:todo/ui/images/image_viewer_screen.dart';
 import 'package:todo/ui/images/local_image.dart';
 
-/// Placeholder text for an image this device does not have yet.
-const kImageNotDownloaded = 'Not downloaded yet';
-
-/// Tooltip on the badge of an image dufs has not accepted yet.
-const kImageWaitingToUpload = 'Waiting to upload';
-
 /// Renders [ref] from the nearest [ImageStoreScope].
 class ImageEmbed extends StatelessWidget {
   /// Creates an embed; [fit] is `cover` for thumbnails, `contain` inline.
@@ -60,7 +54,7 @@ class ImageEmbed extends StatelessWidget {
                 child: Icon(
                   Icons.cloud_upload_outlined,
                   size: 18,
-                  semanticLabel: kImageWaitingToUpload,
+                  semanticLabel: 'Waiting to upload',
                 ),
               ),
           ],
@@ -90,7 +84,7 @@ Widget imageFor(ImageSource source, {required BoxFit fit}) {
   };
 }
 
-/// Grey box with a download glyph, spoken as [kImageNotDownloaded].
+/// Grey box with a download glyph, spoken as not downloaded.
 class ImagePlaceholder extends StatelessWidget {
   /// Creates the placeholder.
   const ImagePlaceholder({super.key});
@@ -106,7 +100,7 @@ class ImagePlaceholder extends StatelessWidget {
           child: Icon(
             Icons.cloud_download_outlined,
             color: theme.colorScheme.outline,
-            semanticLabel: kImageNotDownloaded,
+            semanticLabel: 'Not downloaded yet',
           ),
         ),
       ),

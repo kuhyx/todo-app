@@ -10,7 +10,6 @@ import 'package:todo/attachments/image_store_scope.dart';
 import 'package:todo/images/attachment_ref.dart';
 import 'package:todo/ui/cue_snack.dart';
 import 'package:todo/ui/images/file_opening.dart';
-import 'package:todo/ui/images/image_embed.dart';
 
 /// Opens an attached file; returns why it could not, or null.
 typedef FileOpening = Future<String?> Function(ImageSource source, String name);
@@ -53,7 +52,7 @@ class _FileEmbedState extends State<FileEmbed> {
   Future<void> _open(ImageSource source) async {
     final failure = await widget.opening(source, widget.attachment.name);
     if (failure != null && mounted) {
-      showCue(context, Icons.block, failure, error: true);
+      showCue(context, Icons.block, spoken: failure, error: true);
     }
   }
 
@@ -66,7 +65,6 @@ class _FileEmbedState extends State<FileEmbed> {
       future: _size,
       builder: (context, snapshot) {
         final size = snapshot.data;
-        final detail = size == null ? kImageNotDownloaded : formatBytes(size);
         final icon = Icon(fileIconFor(attachment.ref.extension));
         final name = Text(
           attachment.name,
@@ -79,7 +77,7 @@ class _FileEmbedState extends State<FileEmbed> {
             ? const Icon(
                 Icons.cloud_upload_outlined,
                 size: 18,
-                semanticLabel: kImageWaitingToUpload,
+                semanticLabel: 'Waiting to upload',
               )
             : null;
         final content = widget.compact
@@ -112,7 +110,10 @@ class _FileEmbedState extends State<FileEmbed> {
                         if (size == null)
                           const Icon(Icons.cloud_download_outlined, size: 16)
                         else
-                          Text(detail, style: theme.textTheme.bodySmall),
+                          Text(
+                            formatBytes(size),
+                            style: theme.textTheme.bodySmall,
+                          ),
                       ],
                     ),
                   ),
@@ -120,7 +121,9 @@ class _FileEmbedState extends State<FileEmbed> {
                 ],
               );
         // Spoken only: nothing paints this string.
-        final semanticLabel = 'Attached file ${attachment.name}, $detail';
+        final semanticLabel =
+            'Attached file ${attachment.name}, '
+            '${size == null ? 'Not downloaded yet' : formatBytes(size)}';
         return Semantics(
           label: semanticLabel,
           button: size != null,

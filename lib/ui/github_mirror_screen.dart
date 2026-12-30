@@ -47,7 +47,7 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
       return _show(
         const StatusCue(
           Icons.key_off,
-          'Enter the OAuth App client id first.',
+          spoken: 'Enter the OAuth App client id first.',
           error: true,
         ),
       );
@@ -67,13 +67,13 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
       if (token != null && token.isNotEmpty) {
         setState(() {
           _token.text = token;
-          _status = const StatusCue(Icons.sync, 'Connected — syncing…');
+          _status = const StatusCue(Icons.sync, spoken: 'Connected — syncing…');
         });
         await _current.save();
         await _syncAfterConnect();
       }
     } on Exception catch (e) {
-      _show(StatusCue.failed('Could not start device flow: $e'));
+      _show(StatusCue.failed(spoken: 'Could not start device flow: $e'));
     } finally {
       auth.close();
     }
@@ -97,16 +97,17 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
       );
       _show(
         StatusCue.ok(
-          'Connected and synced (merged '
-          '${run.syncResult.mergedDevices} device(s)). Your notes are '
-          'up to date.',
+          spoken:
+              'Connected and synced (merged '
+              '${run.syncResult.mergedDevices} device(s)). Your notes are '
+              'up to date.',
         ),
       );
     } on Exception catch (e) {
       _show(
         StatusCue(
           Icons.sync_problem,
-          'Connected, but sync failed: $e',
+          spoken: 'Connected, but sync failed: $e',
           error: true,
         ),
       );
@@ -134,15 +135,16 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
       final ok = await client.canAccessRepo();
       _show(
         ok
-            ? const StatusCue.ok('Connected — repo is reachable.')
+            ? const StatusCue.ok(spoken: 'Connected — repo is reachable.')
             : StatusCue(
                 Icons.lock,
-                'Could not access ${s.owner}/${s.repo}. Check token scope.',
+                spoken:
+                    'Could not access ${s.owner}/${s.repo}. Check token scope.',
                 error: true,
               ),
       );
     } on Exception catch (e) {
-      _show(StatusCue.failed('Error: $e'));
+      _show(StatusCue.failed(spoken: 'Error: $e'));
     } finally {
       client.close();
       if (mounted) setState(() => _testing = false);

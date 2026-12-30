@@ -131,7 +131,7 @@ class TodoApp extends StatelessWidget {
       store: imageStore,
       child: MaterialApp(
         // The browser tab takes this; a public page needs more than 'todo'.
-        title: siteApp ? 'Todo: notes and tasks' : 'todo',
+        title: siteApp ? 'Todo' : 'todo',
         localizationsDelegates: kTextFreeLocalizations,
         theme: buildLightTheme(),
         darkTheme: buildDarkTheme(),

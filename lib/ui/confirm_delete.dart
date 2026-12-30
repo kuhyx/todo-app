@@ -30,8 +30,8 @@ class _ConfirmDeleteDialog extends StatelessWidget {
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.of(context).pop(false),
       },
+      // semanticLabel is spoken when the dialog opens, in place of a body.
       child: AlertDialog(
-        // Spoken when the dialog opens; the old written body.
         semanticLabel: 'This cannot be undone.',
         title: Icon(
           Icons.delete_forever,

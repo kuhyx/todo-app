@@ -7,13 +7,17 @@ import 'package:material_ui/material_ui.dart';
 /// sentence, kept as the spoken label only.
 class StatusCue {
   /// Creates a cue.
-  const StatusCue(this.icon, this.spoken, {this.error = false});
+  const StatusCue(this.icon, {required this.spoken, this.error = false});
 
   /// A success: a check glyph in the accent colour.
-  const StatusCue.ok(this.spoken) : icon = Icons.check_circle, error = false;
+  const StatusCue.ok({required this.spoken})
+    : icon = Icons.check_circle,
+      error = false;
 
   /// A failure: an error glyph in the danger hue.
-  const StatusCue.failed(this.spoken) : icon = Icons.error, error = true;
+  const StatusCue.failed({required this.spoken})
+    : icon = Icons.error,
+      error = true;
 
   /// The glyph painted.
   final IconData icon;

@@ -88,6 +88,9 @@ class SyncStatusStore {
   void dispose() => latest.dispose();
 }
 
+/// Said and stored, never painted: the notes reached the GitHub mirror only.
+const _mirrorOnlySemantics = 'GitHub-only (Firebase not connected) — ';
+
 /// Human-readable one-liner for a sync outcome, shared by the snackbar and
 /// the status line. Skipped files are called out so a peer device silently
 /// dropping out of the merge is visible.
@@ -100,9 +103,7 @@ class SyncStatusStore {
 String describeSyncResult(SyncResult result) {
   if (result.locked) return '🔒';
   final skipped = result.skippedFiles.length;
-  final backend = result.firebaseConnected
-      ? ''
-      : 'GitHub-only (Firebase not connected) — ';
+  final backend = result.firebaseConnected ? '' : _mirrorOnlySemantics;
   return '$backend'
       'merged ${result.mergedDevices} device(s)'
       '${skipped == 0 ? '' : ', skipped $skipped unreadable file(s)'}';

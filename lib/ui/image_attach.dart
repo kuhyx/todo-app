@@ -73,13 +73,15 @@ Future<void> attachImages(
   target.insert([for (final ref in refs) ref.imageMarkdown]);
   if (!context.mounted) return;
   if (failure != null) {
-    showCue(context, Icons.cloud_off, failure, error: true);
+    showCue(context, Icons.cloud_off, spoken: failure, error: true);
   } else if (notImages > 0) {
     // A broken-image glyph plus how many were refused.
     showCue(
       context,
       Icons.broken_image_outlined,
-      notImages == 1 ? 'Not an image' : '$notImages files were not images',
+      spoken: notImages == 1
+          ? 'Not an image'
+          : '$notImages files were not images',
       error: true,
       count: notImages,
     );
@@ -109,6 +111,6 @@ Future<void> attachFiles(
   }
   target.insert([for (final attachment in attached) attachment.markdown]);
   if (failure != null && context.mounted) {
-    showCue(context, Icons.cloud_off, failure, error: true);
+    showCue(context, Icons.cloud_off, spoken: failure, error: true);
   }
 }

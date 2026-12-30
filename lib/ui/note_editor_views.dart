@@ -21,8 +21,12 @@ extension _NoteEditorViews on _NoteEditorState {
   /// Refuses typing past the 15 KB note cap, with a cue saying why.
   NoteSizeFormatter _sizeGuard() => NoteSizeFormatter(
     _doc.currentText,
-    onRefused: () =>
-        showCue(context, Icons.data_usage, 'Note is at 15 KB', error: true),
+    onRefused: () => showCue(
+      context,
+      Icons.data_usage,
+      spoken: 'Note is at 15 KB',
+      error: true,
+    ),
   );
 
   /// The raw field, wired to this editor's body controller.

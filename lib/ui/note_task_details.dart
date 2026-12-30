@@ -15,20 +15,24 @@ class NoteTaskDetails extends StatelessWidget {
     // A glyph per field in place of its written name (kept spoken only);
     // the values are content and stay as typed.
     final rows = [
-      (Icons.folder_outlined, 'Repo', note.repo),
-      (Icons.fact_check_outlined, 'Done check', note.doneCheck),
-      (Icons.person_outline, 'By', note.by),
-      (Icons.verified_outlined, 'Evidence', note.evidence),
-    ].where((row) => row.$3 != null);
+      (icon: Icons.folder_outlined, spoken: 'Repo', value: note.repo),
+      (
+        icon: Icons.fact_check_outlined,
+        spoken: 'Done check',
+        value: note.doneCheck,
+      ),
+      (icon: Icons.person_outline, spoken: 'By', value: note.by),
+      (icon: Icons.verified_outlined, spoken: 'Evidence', value: note.evidence),
+    ].where((row) => row.value != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (icon, label, value) in rows) ...[
+        for (final (:icon, :spoken, :value) in rows) ...[
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 20, semanticLabel: label),
+              Icon(icon, size: 20, semanticLabel: spoken),
               const SizedBox(width: 8),
               Expanded(child: Text(value!, style: theme.bodyMedium)),
             ],

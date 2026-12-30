@@ -132,7 +132,7 @@ class _NoteEditorState extends State<NoteEditor> {
             showCue(
               context,
               Icons.rule,
-              "Text doesn't match the template — staying in raw",
+              spoken: "Text doesn't match the template — staying in raw",
               error: true,
             );
             return;

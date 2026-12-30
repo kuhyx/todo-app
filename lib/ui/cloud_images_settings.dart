@@ -24,6 +24,12 @@ import 'package:todo/ui/status_cue.dart';
 const kAddLoginCommand =
     '~/src/dufs-cloud/scripts/add_dufs_login.sh todo /todo-images rw';
 
+// What a screen reader says for each result of Save & test; never painted.
+const _unsavedSemantics = 'Could not save: the keystore is unavailable';
+const _savedSemantics = 'Saved — dufs accepted the login';
+const _rejectedSemantics = 'Saved, but dufs rejected the password';
+const _unreachableSemantics = 'Saved — dufs is unreachable right now';
+
 /// The settings-list entry that opens [CloudImagesScreen].
 class CloudImagesTile extends StatelessWidget {
   /// Creates the tile; [httpClient] reaches the Test button (tests).
@@ -104,7 +110,7 @@ class _CloudImagesScreenState extends State<CloudImagesScreen> {
     final saved = await widget.passwords.write(password);
     var result = const StatusCue(
       Icons.no_encryption,
-      'Could not save: the keystore is unavailable',
+      spoken: _unsavedSemantics,
       error: true,
     );
     if (saved) {
@@ -114,15 +120,15 @@ class _CloudImagesScreenState extends State<CloudImagesScreen> {
       );
       final check = await client.check();
       result = switch (check) {
-        DufsCheck.ok => const StatusCue.ok('Saved — dufs accepted the login'),
+        DufsCheck.ok => const StatusCue.ok(spoken: _savedSemantics),
         DufsCheck.rejected => const StatusCue(
           Icons.lock,
-          'Saved, but dufs rejected the password',
+          spoken: _rejectedSemantics,
           error: true,
         ),
         DufsCheck.unreachable => const StatusCue(
           Icons.cloud_off,
-          'Saved — dufs is unreachable right now',
+          spoken: _unreachableSemantics,
           error: true,
         ),
       };

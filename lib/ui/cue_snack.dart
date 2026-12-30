@@ -14,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 /// [context] (an async callback outliving its screen).
 void showCue(
   BuildContext context,
-  IconData icon,
-  String spoken, {
+  IconData icon, {
+  required String spoken,
   bool error = false,
   int? count,
 }) {

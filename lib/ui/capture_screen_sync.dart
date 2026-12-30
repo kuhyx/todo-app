@@ -68,15 +68,19 @@ extension _CaptureSyncBehaviour on _CaptureScreenState {
   /// sentence is spoken only; the status line keeps the failure time.
   void _showSyncCue(CaptureSyncOutcome outcome) {
     if (!mounted) return;
-    final spoken = outcome.ok
-        ? 'Synced: ${outcome.detail}'
-        : 'Sync failed: ${outcome.detail}';
     final (icon, error) = !outcome.ok
         ? (Icons.sync_problem, true)
         : outcome.degraded
         ? (Icons.warning_amber, true)
         : (Icons.cloud_done, false);
-    showCue(context, icon, spoken, error: error);
+    showCue(
+      context,
+      icon,
+      spoken: outcome.ok
+          ? 'Synced: ${outcome.detail}'
+          : 'Sync failed: ${outcome.detail}',
+      error: error,
+    );
   }
 
   /// Reloads the persisted last-sync outcome so the status line survives a

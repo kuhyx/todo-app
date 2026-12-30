@@ -232,7 +232,7 @@ class _CaptureScreenState extends State<CaptureScreen>
         showCue(
           context,
           Icons.cloud_off,
-          'Connect Firebase (or add a GitHub token) in settings',
+          spoken: 'Connect Firebase (or add a GitHub token) in settings',
         );
       }
       await _openSettings();

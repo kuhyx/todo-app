@@ -157,7 +157,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             valueListenable: widget.appSettings,
             builder: (context, settings, _) => SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.tune, semanticLabel: _advanced),
+              secondary: const Icon(
+                Icons.tune,
+                semanticLabel: 'Enable advanced: priority, status, view modes',
+              ),
               value: settings.advancedMode,
               onChanged: (value) => unawaited(_setAdvancedMode(value)),
             ),
@@ -212,9 +215,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
-  // Spoken only: what the advanced switch turns on.
-  static const _advanced = 'Enable advanced: priority, status, view modes';
 
   /// A row that acts at once.
   Widget _action(Icon icon, Future<void> Function() act) => ListTile(

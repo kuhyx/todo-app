@@ -50,10 +50,11 @@ class CaptureStatusFooter extends StatelessWidget {
               child: _cueLine(
                 Icons.sync_problem,
                 formatSyncTime(status.time),
-                'Sync failed at ${formatSyncTime(status.time)} · '
-                '${status.detail}',
                 theme.textTheme.bodySmall,
                 theme.colorScheme.error,
+                spoken:
+                    'Sync failed at ${formatSyncTime(status.time)} · '
+                    '${status.detail}',
               ),
             );
           },
@@ -68,16 +69,16 @@ class CaptureStatusFooter extends StatelessWidget {
                   ? _cueLine(
                       Icons.save_outlined,
                       '',
-                      'Autosaves as you type',
                       theme.textTheme.bodySmall,
                       theme.colorScheme.outline,
+                      spoken: 'Autosaves as you type',
                     )
                   : _cueLine(
                       Icons.save,
                       formatSyncTime(savedAt),
-                      'Saved locally at ${formatSyncTime(savedAt)}',
                       theme.textTheme.bodySmall,
                       null,
+                      spoken: 'Saved locally at ${formatSyncTime(savedAt)}',
                     ),
             ),
           ),
@@ -89,10 +90,10 @@ class CaptureStatusFooter extends StatelessWidget {
   Widget _cueLine(
     IconData icon,
     String time,
-    String spoken,
     TextStyle? style,
-    Color? color,
-  ) => Semantics(
+    Color? color, {
+    required String spoken,
+  }) => Semantics(
     label: spoken,
     excludeSemantics: true,
     container: true,

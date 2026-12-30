@@ -10,3 +10,11 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "build/site"
 limits = "No sync between devices. The Markdown export holds the text only; save attached files one by one."
+
+[one_word]
+names = ["~/src/dufs-cloud/scripts/add_dufs_login.sh todo /todo-images rw"]  # the command he types
+content = ["lib/data/note_template.dart", "lib/site/sample_notes.dart"]
+# The template file holds the guidance stored into each note for the model that
+# reads it (the screen only speaks it). The other holds the invented sample notes
+# of the public browser build.
+reason = "note text for a model, and sample notes"
