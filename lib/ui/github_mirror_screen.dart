@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart' show WaitWatch;
+import 'package:design_system/design_system.dart';
 import 'package:github_device_auth/github_device_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -217,11 +218,7 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
                 icon: _testing
                     ? const WaitWatch(
                         operation: 'mirror.test',
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
+                        child: AppProgress.small(),
                       )
                     : const Icon(
                         Icons.wifi_tethering,

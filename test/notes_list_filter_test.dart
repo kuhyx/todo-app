@@ -11,10 +11,13 @@ import 'text_free_guard.dart';
 
 /// Opens a date field's menu and picks [entry].
 Future<void> pickRange(WidgetTester tester, String field, String entry) async {
-  await tester.tap(find.bySemanticsLabel(field));
+  await tester.tap(find.byTooltip(field));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
-  await tester.tap(spoken(entry).last);
+  // The other date field shows its own choice, and stands after the open menu.
+  await tester.tap(
+    find.descendant(of: find.byType(MenuItemButton), matching: spoken(entry)),
+  );
   await tester.pump();
 }
 
@@ -141,7 +144,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.bySemanticsLabel('High')); // priority chip toggle
-    await pickRange(tester, 'Last updated', 'Today');
+    await pickRange(tester, 'Updated', 'Today');
     await tapApply(tester);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -222,7 +225,7 @@ void main() {
 
     // The detail screen shows the note title in its app bar plus the
     // Priority/Status meta dropdowns and the editor mode toggle.
-    expect(find.bySemanticsLabel('Priority'), findsOneWidget);
+    expect(find.byTooltip('Priority'), findsOneWidget);
     expect(find.bySemanticsLabel('View'), findsOneWidget);
   });
 }

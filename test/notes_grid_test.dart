@@ -105,7 +105,7 @@ void main() {
     await t.tap(find.text('Open me'));
     await t.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('Priority'), findsOneWidget);
+    expect(find.byTooltip('Priority'), findsOneWidget);
     expect(find.bySemanticsLabel('View'), findsOneWidget);
   });
 

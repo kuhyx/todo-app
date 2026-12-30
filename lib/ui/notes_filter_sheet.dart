@@ -124,7 +124,7 @@ class _FilterSheetState extends State<FilterSheet> {
               const SizedBox(height: 12),
               DateRangeField(
                 icon: kUpdatedIcon,
-                semanticLabel: 'Last updated',
+                semanticLabel: 'Updated',
                 from: _updatedFrom,
                 to: _updatedTo,
                 onChanged: (from, to) => setState(() {

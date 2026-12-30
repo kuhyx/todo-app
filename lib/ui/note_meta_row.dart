@@ -28,10 +28,10 @@ class MetaDropdown<T> extends StatelessWidget {
     super.key,
   });
 
-  /// Glyph in the control's border in place of a written heading.
+  /// Glyph before the choice in place of a written heading.
   final IconData heading;
 
-  /// Spoken name of the control; never painted.
+  /// Spoken name of the control, and its tooltip.
   final String semanticLabel;
 
   /// Currently selected value.
@@ -49,10 +49,9 @@ class MetaDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppMenuField<T>(
+      tooltip: semanticLabel,
+      icon: Icon(heading),
       initialValue: value,
-      decoration: InputDecoration(
-        prefixIcon: Icon(heading, semanticLabel: semanticLabel),
-      ),
       items: [
         for (final v in values)
           DropdownMenuItem<T>(value: v, child: glyphOf(v)),
@@ -94,7 +93,7 @@ class NoteMetaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
+        Flexible(
           child: MetaDropdown<Priority>(
             heading: kPriorityHeadingIcon,
             semanticLabel: 'Priority',
@@ -105,7 +104,7 @@ class NoteMetaRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Expanded(
+        Flexible(
           child: MetaDropdown<Status>(
             heading: kStatusHeadingIcon,
             semanticLabel: 'Status',

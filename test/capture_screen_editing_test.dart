@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -132,7 +133,7 @@ void main() {
     await tester.pump();
 
     await tester.tap(
-      find.byWidgetPredicate((w) => w is DropdownButton<Priority>),
+      find.byWidgetPredicate((w) => w is AppMenuField<Priority>),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400)); // menu open
@@ -150,9 +151,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Status idea');
     await tester.pump();
 
-    await tester.tap(
-      find.byWidgetPredicate((w) => w is DropdownButton<Status>),
-    );
+    await tester.tap(find.byWidgetPredicate((w) => w is AppMenuField<Status>));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400)); // menu open
     await tester.tap(find.bySemanticsLabel('In progress').last);

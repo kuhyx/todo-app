@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo/data/note.dart';
@@ -22,7 +23,7 @@ void main() {
       await tester.pump();
 
       expect(find.bySemanticsLabel('Step 1 of 2'), findsOneWidget);
-      expect(find.byType(DropdownButtonFormField<Priority>), findsOneWidget);
+      expect(find.byType(AppMenuField<Priority>), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     },
   );
@@ -41,7 +42,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Next'));
       await tester.pump();
       expect(find.bySemanticsLabel('Step 2 of 2'), findsOneWidget);
-      expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
+      expect(find.byType(AppMenuField<String>), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pump();
@@ -87,7 +88,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Guided'));
       await tester.pump();
 
-      await tester.tap(find.byType(DropdownButtonFormField<Priority>));
+      await tester.tap(find.byType(AppMenuField<Priority>));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('High').last);
       await tester.pumpAndSettle();

@@ -88,18 +88,20 @@ class _NoteEditorWizardState extends State<NoteEditorWizard> {
 
   List<Widget> _priorityStep() {
     return [
-      AppMenuField<Priority>(
-        initialValue: _priority,
-        decoration: const InputDecoration(
-          prefixIcon: Icon(kPriorityHeadingIcon, semanticLabel: 'Priority'),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: AppMenuField<Priority>(
+          tooltip: 'Priority',
+          icon: const Icon(kPriorityHeadingIcon),
+          initialValue: _priority,
+          items: [
+            for (final p in Priority.values)
+              DropdownMenuItem(value: p, child: priorityGlyph(context, p)),
+          ],
+          onChanged: (p) {
+            if (p != null) setState(() => _priority = p);
+          },
         ),
-        items: [
-          for (final p in Priority.values)
-            DropdownMenuItem(value: p, child: priorityGlyph(context, p)),
-        ],
-        onChanged: (p) {
-          if (p != null) setState(() => _priority = p);
-        },
       ),
       const SizedBox(height: 12),
       Align(
@@ -115,19 +117,21 @@ class _NoteEditorWizardState extends State<NoteEditorWizard> {
   List<Widget> _templateStep() {
     final templates = NoteTemplate.all.where((t) => !t.isFreeform).toList();
     return [
-      AppMenuField<String>(
-        initialValue: _template.id,
-        decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.description, semanticLabel: 'Template'),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: AppMenuField<String>(
+          tooltip: 'Template',
+          icon: const Icon(Icons.description),
+          initialValue: _template.id,
+          items: [
+            for (final t in templates)
+              DropdownMenuItem(value: t.id, child: templateGlyph(t)),
+          ],
+          onChanged: (id) {
+            if (id == null) return;
+            setState(() => _template = templates.firstWhere((t) => t.id == id));
+          },
         ),
-        items: [
-          for (final t in templates)
-            DropdownMenuItem(value: t.id, child: templateGlyph(t)),
-        ],
-        onChanged: (id) {
-          if (id == null) return;
-          setState(() => _template = templates.firstWhere((t) => t.id == id));
-        },
       ),
       const SizedBox(height: 12),
       Row(

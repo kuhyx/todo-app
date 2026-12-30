@@ -118,11 +118,11 @@ packages:
     dependency: "direct main"
     description:
       path: crdt_sync_flutter
-      ref: "crdt_sync_flutter-v0.10.3"
-      resolved-ref: "048d824043dc566eb49faa662a362ca835d90837"
+      ref: "crdt_sync_flutter-v0.10.4"
+      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.10.3"
+    version: "0.10.4"
   cross_file:
     dependency: transitive
     description:
@@ -184,11 +184,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.9.1"
-      resolved-ref: afe9c00fcd531e985f934c64374fb46e460d2e85
+      ref: "design_system-v0.10.0"
+      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.9.1"
+    version: "0.10.0"
   dev_build:
     dependency: transitive
     description:
@@ -446,11 +446,11 @@ packages:
     dependency: "direct main"
     description:
       path: github_device_auth
-      ref: "github_device_auth-v0.5.3"
-      resolved-ref: "4ca418dd941194b47fc7ad5e0a2124bf3d0a4100"
+      ref: "github_device_auth-v0.5.4"
+      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.5.3"
+    version: "0.5.4"
   glob:
     dependency: transitive
     description:
@@ -608,11 +608,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.7"
-      resolved-ref: "8469863d4188c8807eb04bbda53c3d2e61ef3630"
+      ref: "kuhy-credit-v0.4.8"
+      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.7"
+    version: "0.4.8"
   leak_tracker:
     dependency: transitive
     description:
@@ -1158,11 +1158,11 @@ packages:
     dependency: "direct main"
     description:
       path: sync_settings_ui
-      ref: "sync_settings_ui-v0.8.10"
-      resolved-ref: "170ef58a3907b789654201b4475ca76d3606b7ee"
+      ref: "sync_settings_ui-v0.8.11"
+      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.8.10"
+    version: "0.8.11"
   synchronized:
     dependency: transitive
     description:

@@ -39,16 +39,13 @@ class NoteEditorChrome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         AppMenuField<String>(
+          tooltip: 'Template',
+          icon: const Icon(Icons.description),
           initialValue: template.id,
-          decoration: const InputDecoration(
-            // A prefix, not a floating label: a floated icon sat on the
-            // border on top of the selected template's glyph.
-            prefixIcon: Icon(Icons.description, semanticLabel: 'Template'),
-          ),
           items: [
             for (final t in NoteTemplate.all)
               DropdownMenuItem(value: t.id, child: templateGlyph(t)),

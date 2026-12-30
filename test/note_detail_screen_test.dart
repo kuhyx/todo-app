@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +59,7 @@ void main() {
     final repo = await pumpDetail(tester, seedNote('# T'));
 
     await tester.tap(
-      find.byWidgetPredicate((w) => w is DropdownButton<Priority>),
+      find.byWidgetPredicate((w) => w is AppMenuField<Priority>),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('High').last);
@@ -70,9 +71,7 @@ void main() {
   testWidgets('changing the status dropdown persists the note', (tester) async {
     final repo = await pumpDetail(tester, seedNote('# T'));
 
-    await tester.tap(
-      find.byWidgetPredicate((w) => w is DropdownButton<Status>),
-    );
+    await tester.tap(find.byWidgetPredicate((w) => w is AppMenuField<Status>));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Done').last);
     await tester.pumpAndSettle();
@@ -105,9 +104,9 @@ void main() {
       await tester.pump();
       expect(find.bySemanticsLabel('Step 1 of 2'), findsOneWidget);
       // Wizard hides the Status dropdown (onChromeVisibleChanged(false)).
-      expect(find.bySemanticsLabel('Status'), findsNothing);
+      expect(find.byTooltip('Status'), findsNothing);
 
-      await tester.tap(find.byType(DropdownButtonFormField<Priority>));
+      await tester.tap(find.byType(AppMenuField<Priority>));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('High').last);
       await tester.pumpAndSettle();
@@ -134,11 +133,11 @@ void main() {
       advancedMode: false,
     );
 
-    expect(find.bySemanticsLabel('Template'), findsNothing);
+    expect(find.byTooltip('Template'), findsNothing);
     expect(find.bySemanticsLabel('Guided'), findsNothing);
     expect(find.bySemanticsLabel('Raw'), findsNothing);
-    expect(find.bySemanticsLabel('Priority'), findsNothing);
-    expect(find.bySemanticsLabel('Status'), findsNothing);
+    expect(find.byTooltip('Priority'), findsNothing);
+    expect(find.byTooltip('Status'), findsNothing);
     // The body itself is still editable — only the chrome is gone.
     expect(find.byType(TextField), findsOneWidget);
   });

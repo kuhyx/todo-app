@@ -152,10 +152,10 @@ void main() {
 
       // The editor's own template/mode chrome is gone.
       expect(find.bySemanticsLabel('Guided'), findsNothing);
-      expect(find.bySemanticsLabel('Template'), findsNothing);
+      expect(find.byTooltip('Template'), findsNothing);
       // The capture screen's priority/status row is gone.
-      expect(find.bySemanticsLabel('Priority'), findsNothing);
-      expect(find.bySemanticsLabel('Status'), findsNothing);
+      expect(find.byTooltip('Priority'), findsNothing);
+      expect(find.byTooltip('Status'), findsNothing);
       // Routine status chatter is gone; only a badge count remains.
       expect(spoken('Autosaves as you type'), findsNothing);
       expect(find.text('1'), findsOneWidget);

@@ -54,7 +54,7 @@ extension _Selecting on _NotesListScreenState {
         value: NoteSort.modifiedDesc,
         child: Tooltip(
           message: 'updated',
-          child: Icon(Icons.update, semanticLabel: 'Last updated'),
+          child: Icon(Icons.update, semanticLabel: 'Updated'),
         ),
       ),
       PopupMenuItem(

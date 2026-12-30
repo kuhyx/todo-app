@@ -5,6 +5,7 @@
 library;
 
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart' show WaitWatch;
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,13 +77,7 @@ class CaptureAppBar extends StatelessWidget implements PreferredSizeWidget {
         if (frameStatsEnabled)
           const Padding(
             padding: EdgeInsets.only(right: 8),
-            child: Center(
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
+            child: Center(child: AppProgress.small()),
           ),
         // coverage:ignore-end
         // Not gated on advanced mode: attaching is basic capture.
@@ -99,11 +94,7 @@ class CaptureAppBar extends StatelessWidget implements PreferredSizeWidget {
             icon: syncing
                 ? const WaitWatch(
                     operation: 'sync.run',
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    child: AppProgress.small(),
                   )
                 : const Icon(Icons.sync, semanticLabel: 'Sync'),
           ),
