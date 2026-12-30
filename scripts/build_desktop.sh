@@ -114,9 +114,10 @@ stage_shell() {
     make_placeholder || return 1
     # Icon fonts stay whole: Flutter would shrink them to the placeholder's
     # icons, i.e. none. They are read from localhost, so size hardly matters.
+    local rc=0
     (cd "$OUT/placeholder" && flutter build web --release --no-pub --no-wasm-dry-run \
-        --no-tree-shake-icons -O1 -v -o "$OUT/shell") >"$OUT/shell.log" 2>&1 ||
-        { tail -n 20 "$OUT/shell.log" >&2; return 1; }
+        --no-tree-shake-icons -O1 -v -o "$OUT/shell") >"$OUT/shell.log" 2>&1 || rc=$?
+    ((rc == 0)) || { tail -n 20 "$OUT/shell.log" >&2; return "$rc"; }
     read_flutter_command
     # Flutter's generated main.dart starts package:todo/main.dart: the
     # placeholder's there, the app's when compiled with the app's packages.
@@ -181,7 +182,7 @@ stage_wrapper() {
 }
 
 run_stage() {
-    local stage="$1" key marker="$OUT/$1.key" started=$SECONDS previous=""
+    local stage="$1" key marker="$OUT/$1.key" started=$SECONDS previous="" rc=0
     key="$(key_of "$stage")"
     if [[ "$(cat "$marker" 2>/dev/null)" == "$key" ]]; then
         echo "[build_desktop] $stage: up to date"
@@ -209,7 +210,10 @@ run_stage() {
         [[ $stage == shell ]] || read_flutter_command
     fi
     rm -f "$marker"
-    "stage_$stage" || die "$stage"
+    "stage_$stage" || rc=$?
+    # 75: the build queue is full and nothing ran yet; deploy.sh asks again.
+    ((rc != 75)) || exit 75
+    ((rc == 0)) || die "$stage"
     # Taken before the build, so an edit made during it triggers a rebuild.
     echo "$key" >"$marker"
     echo "[build_desktop] $stage: built in $((SECONDS - started)) s"

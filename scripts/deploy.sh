@@ -47,6 +47,10 @@ readonly STORE_INDEX="https://kuhy-cloud.duckdns.org/apps/public/index.json"
 readonly STORE_WAIT_SECS="${TODO_STORE_WAIT_SECS:-1800}"
 # "<commit> <unit>" of the release a cut-off run started: a rerun joins it.
 readonly RELEASE_MARK="$ROOT/build/phone_release"
+# The build queue answers 75 when a build did not start because others go first.
+readonly QUEUED=75
+readonly QUEUE_WAIT_SECS="${TODO_QUEUE_WAIT_SECS:-3600}"
+readonly QUEUE_PAUSE_SECS="${TODO_QUEUE_PAUSE_SECS:-5}"
 
 FAILED=()
 
@@ -61,13 +65,20 @@ pubspec_version() {
     sed -n 's/^version:[[:space:]]*\([^+[:space:]]*\).*/\1/p' "$ROOT/pubspec.yaml"
 }
 
-# Builds run under the shared resource cap when it exists on this machine.
+# Builds run under the shared resource cap when it exists on this machine. The
+# cap's 60 s are for the build: a queued one gives up after 10 s, keeps its place
+# in the queue, and is asked again here, outside the cap.
 heavy() {
-    if [[ -x "$CAPPED" ]]; then
-        CAP_MEM=4G CAP_CPU_PCT=20 "$CAPPED" "$@"
-    else
-        "$@"
-    fi
+    local rc until=$((SECONDS + QUEUE_WAIT_SECS))
+    local -a cmd=("$@")
+    [[ ! -x "$CAPPED" ]] ||
+        cmd=(env CAP_MEM=4G CAP_CPU_PCT=20 TODOIMPL_BUILD_CAP=10 "$CAPPED" "$@")
+    while :; do
+        rc=0
+        "${cmd[@]}" || rc=$?
+        ((rc == QUEUED && SECONDS < until)) || return "$rc"
+        sleep "$QUEUE_PAUSE_SECS"
+    done
 }
 
 mcp_pid() { systemctl --user show -p MainPID --value "$MCP_UNIT" 2>/dev/null || echo 0; }
