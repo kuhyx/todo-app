@@ -1,5 +1,11 @@
 # CLAUDE.md — todo
 
+**The app is retired (kuhy, 2026-12-31): off the phone, the desktop and the app
+store.** Its notes are the Notes page of `~/src/todoImplementer`. What still lives
+from this repo: the MCP server (`lib/mcp/`, :8735, the store behind that board),
+the CLI (`bin/todo_note.dart`) and the sync. Do not archive the repo, and do not
+build or install the app again unless he asks.
+
 Offline-first, CRDT-synced notes app. Flutter, targets **Android + web**.
 
 The **desktop app is the web build**, served by a small local wrapper
@@ -52,7 +58,7 @@ and sync peer-to-peer through a GitHub repo used as dumb storage.
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
-- deploy: `scripts/deploy.sh` (MCP service, desktop pacman package, phone build on kuhy's app store, which the phone installs without a cable; exits non-zero unless every health check passes)
+- deploy: `scripts/deploy.sh` (the MCP service only; exits non-zero unless its live check passes)
 
 ## Architecture
 

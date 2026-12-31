@@ -1,5 +1,11 @@
 # This app holds your to do list
 
+We do not use this app since 2026-12-31.
+The Notes page of `todoImplementer` shows all its notes.
+This code still runs the note store for that page.
+`scripts/deploy.sh` puts just that store live.
+`install_arch.sh` still builds the app for the `PC`.
+
 ## These links help you start
 
 We built this app on the base `Flutter` code.
