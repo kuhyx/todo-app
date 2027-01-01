@@ -94,10 +94,14 @@ class _NotesSelectionBarState extends State<NotesSelectionBar> {
                   PopupMenuItem(
                     key: ValueKey('priority-${p.name}'),
                     value: p,
-                    child: Icon(
-                      Icons.flag,
-                      color: priorityColor(p, scheme),
-                      semanticLabel: p.label,
+                    // The menu's own context: `scheme` above is not rebuilt
+                    // when the theme changes while the menu is open.
+                    child: Builder(
+                      builder: (context) => Icon(
+                        Icons.flag,
+                        color: priorityColor(p, Theme.of(context).colorScheme),
+                        semanticLabel: p.label,
+                      ),
                     ),
                   ),
               ],

@@ -5,6 +5,7 @@
 /// collect it and fail on the missing `main()`.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo/data/app_settings.dart';
@@ -43,6 +44,8 @@ Future<FakeNoteRepository> pumpList(
   addTearDown(settings.dispose);
   await tester.pumpWidget(
     MaterialApp(
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       // As in main.dart: Material's own button tooltips are blanked.
       localizationsDelegates: kTextFreeLocalizations,
       home: NotesListScreen(repository: repo, appSettings: settings),

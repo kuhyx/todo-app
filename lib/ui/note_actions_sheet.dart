@@ -90,7 +90,8 @@ class _NoteActionsSheetState extends State<NoteActionsSheet> {
                 semanticLabel: 'Priority',
                 values: Priority.values,
                 selected: {_priority},
-                glyphOf: (p) => priorityGlyph(context, p),
+                glyphOf: (p, {color}) =>
+                    priorityGlyph(context, p, color: color),
                 onTap: (p) {
                   setState(() => _priority = p);
                   unawaited(_persist());
@@ -101,7 +102,7 @@ class _NoteActionsSheetState extends State<NoteActionsSheet> {
               Align(
                 child: IconButton(
                   tooltip: 'delete',
-                  style: AppButton.tinted(AppButtonTone.danger),
+                  style: AppButton.filled(AppButtonTone.danger),
                   icon: const Icon(
                     Icons.delete_outline,
                     semanticLabel: 'Delete note',

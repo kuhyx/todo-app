@@ -107,7 +107,8 @@ class _FilterSheetState extends State<FilterSheet> {
                 semanticLabel: 'Priority',
                 values: Priority.values,
                 selected: _priorities,
-                glyphOf: (p) => priorityGlyph(context, p),
+                glyphOf: (p, {color}) =>
+                    priorityGlyph(context, p, color: color),
                 onTap: (p) => _toggle(_priorities, p),
               ),
               const SizedBox(height: 12),

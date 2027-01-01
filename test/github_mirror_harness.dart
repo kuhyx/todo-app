@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +67,8 @@ Future<FakeNoteRepository> pumpMirror(
   addTearDown(repo.close);
   await tester.pumpWidget(
     MaterialApp(
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: GitHubMirrorScreen(
         initial: initial,
         repository: repo,

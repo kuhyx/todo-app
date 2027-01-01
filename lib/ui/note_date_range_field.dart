@@ -54,20 +54,31 @@ class DateRangeField extends StatelessWidget {
     onChanged(today.subtract(Duration(days: days - 1)), today);
   }
 
+  /// Asks for the first and then the last day, each in Material's single-date
+  /// picker: its range picker is under 7:1 and is cut off at 320 px.
   Future<void> _pickCustom(BuildContext context) async {
     final now = DateTime.now();
-    final picked = await showDateRangePicker(
+    final first = DateTime(2020);
+    final last = DateTime(now.year + 1, 12, 31);
+    final start = await showDatePicker(
       context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(now.year + 1, 12, 31),
-      initialDateRange: switch ((from, to)) {
-        (final start?, final end?) => DateTimeRange(start: start, end: end),
-        _ => null,
-      },
+      firstDate: first,
+      lastDate: last,
+      initialDate: from ?? now,
+      helpText: 'From',
     );
-    if (picked != null) {
-      onChanged(picked.start, picked.end);
-    }
+    if (start == null || !context.mounted) return;
+    final end = await showDatePicker(
+      context: context,
+      firstDate: start,
+      lastDate: last,
+      initialDate: switch (to) {
+        final end? when !end.isBefore(start) => end,
+        _ => start.isAfter(now) ? start : now,
+      },
+      helpText: 'To',
+    );
+    if (end != null) onChanged(start, end);
   }
 
   /// Which menu entry describes the current range.

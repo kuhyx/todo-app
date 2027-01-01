@@ -112,7 +112,7 @@ void main() {
     expect(repo.lastFilter!.createdFrom, isNull);
   });
 
-  testWidgets('Custom… opens the range picker (cancel keeps no range)', (
+  testWidgets('Custom… opens a date picker (cancel keeps no range)', (
     tester,
   ) async {
     final repo = await pumpList(tester, seed: [note('a', 'x')]);
@@ -122,8 +122,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await pickRange(tester, 'Created', 'Custom…');
     await tester.pump(const Duration(milliseconds: 300)); // picker opens
-    // The full-screen range picker dismisses via a close icon, not a label.
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.text('Cancel'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -164,13 +163,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     await pickRange(tester, 'Created', '30 days');
-    // Custom… opens the range picker seeded with the 30-day range
-    // (initialDateRange != null); confirming with Save returns that range.
+    // Custom… asks for the first and the last day, each seeded from the
+    // 30-day range; confirming both returns that range.
     await pickRange(tester, 'Created', 'Custom…');
     await tester.pump(const Duration(milliseconds: 300)); // picker opens
-    await tester.tap(find.text('Save'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    for (var day = 0; day < 2; day++) {
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
     await tapApply(tester);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -192,7 +193,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await pickRange(tester, 'Created', 'Custom…');
     await tester.pump(const Duration(milliseconds: 300)); // picker opens
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.text('OK')); // the first day, then give up
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Cancel'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(spoken('30 days'), findsOneWidget);

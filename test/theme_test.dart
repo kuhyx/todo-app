@@ -7,8 +7,8 @@ void main() {
     final theme = buildLightTheme();
 
     expect(theme.colorScheme.brightness, Brightness.light);
-    expect(theme.colorScheme.primary, const Color(0xFFB8862E));
-    expect(theme.colorScheme.onPrimary, const Color(0xFF211D1B));
+    expect(theme.colorScheme.primary, AppPalette.accentTextOnLight);
+    expect(theme.colorScheme.onPrimary, AppPalette.onFillLight);
     expect(theme.textTheme.bodyLarge!.fontSize, AppTextSize.body);
     expect(theme.textTheme.bodyMedium!.fontSize, AppTextSize.body);
   });
@@ -17,7 +17,7 @@ void main() {
     final theme = buildDarkTheme();
 
     expect(theme.colorScheme.brightness, Brightness.dark);
-    expect(theme.colorScheme.primary, const Color(0xFFB8862E));
+    expect(theme.colorScheme.primary, AppPalette.accent);
     expect(theme.colorScheme.onPrimary, const Color(0xFF211D1B));
     expect(theme.textTheme.bodyLarge!.fontSize, AppTextSize.body);
     expect(theme.textTheme.bodyMedium!.fontSize, AppTextSize.body);

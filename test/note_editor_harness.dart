@@ -5,6 +5,7 @@
 /// collect it and fail on the missing `main()`.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo/data/note.dart';
@@ -32,6 +33,8 @@ Future<List<String>> pumpEditor(
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: Scaffold(
         body: NoteEditor(
           initialText: initialText,

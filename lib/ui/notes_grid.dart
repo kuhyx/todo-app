@@ -19,7 +19,7 @@ double _tileHeightFor(double height) {
   return (height + _gap) / rows - _gap;
 }
 
-/// Phone notes list: two columns, scrolling only past one screenful.
+/// Phone notes list: two columns of whole tiles filling the screen.
 class NotesGrid extends StatelessWidget {
   /// Creates the grid; [onOpen] and [onActions] get the tapped note.
   const NotesGrid({
@@ -69,7 +69,11 @@ class NotesGrid extends StatelessWidget {
         top: false,
         child: LayoutBuilder(
           builder: (context, box) => GridView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+            // The page's actions lie over the grid: the room lets the last row
+            // be scrolled clear of them.
+            padding:
+                const EdgeInsets.symmetric(horizontal: _sidePadding) +
+                AppPage.room,
             gridDelegate: _delegate(box.maxHeight),
             itemCount: notes.length,
             itemBuilder: (context, i) => _tile(notes[i]),

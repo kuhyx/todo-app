@@ -11,6 +11,7 @@ library;
 import 'dart:convert';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -75,6 +76,8 @@ Future<FakeNoteRepository> pumpCapture(
         debounce: Duration.zero,
       );
   final app = MaterialApp(
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     // As in main.dart: Material's own button tooltips are blanked.
     localizationsDelegates: kTextFreeLocalizations,
     home: CaptureScreen(

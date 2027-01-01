@@ -2,6 +2,7 @@
 /// status bar or the navigation bar, no overflow, scrolls only past a screen.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo/data/note.dart';
@@ -104,16 +105,24 @@ void main() {
     expect(_viewport(t).bottom, closeTo(_screenHeight - _navBar, 0.01));
   });
 
-  testWidgets('Pixel 6a: exactly one screenful does not scroll', (t) async {
+  testWidgets('Pixel 6a: one screenful scrolls only clear of the actions', (
+    t,
+  ) async {
     _pixel6a(t);
     await pumpList(t, seed: _notes(300));
     final perScreen = _shown(t).length;
 
     await t.pumpWidget(const SizedBox());
     await pumpList(t, seed: _notes(perScreen));
-    expect(_maxScroll(t), 0);
+    expect(_maxScroll(t), AppPage.room.bottom);
     _expectWholeTilesOnly(t);
     expect(_shown(t), hasLength(perScreen));
+
+    // The actions lie over the last row until it is scrolled up.
+    final last = find.textContaining('Note ${perScreen - 1} ');
+    await t.drag(find.byType(GridView), const Offset(0, -500));
+    await t.pumpAndSettle();
+    expect(last.hitTestable(), findsOneWidget);
   });
 
   testWidgets('Pixel 6a: a few notes keep full-size tiles at the top', (

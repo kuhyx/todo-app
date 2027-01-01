@@ -24,14 +24,19 @@ const IconData kStatusHeadingIcon = Icons.task_alt;
 const IconData kPriorityHeadingIcon = Icons.flag_outlined;
 
 /// [s] as its glyph, spoken as its label.
-Widget statusGlyph(Status s, {double? size}) =>
-    Icon(statusIcon(s), size: size, semanticLabel: s.label);
+Widget statusGlyph(Status s, {double? size, Color? color}) =>
+    Icon(statusIcon(s), size: size, color: color, semanticLabel: s.label);
 
 /// [p] as its tinted glyph, spoken as its label.
-Widget priorityGlyph(BuildContext context, Priority p, {double? size}) => Icon(
+Widget priorityGlyph(
+  BuildContext context,
+  Priority p, {
+  double? size,
+  Color? color,
+}) => Icon(
   priorityIcon(p),
   size: size,
-  color: priorityColor(p, Theme.of(context).colorScheme),
+  color: color ?? priorityColor(p, Theme.of(context).colorScheme),
   semanticLabel: p.label,
 );
 
@@ -64,8 +69,9 @@ class GlyphChips<T> extends StatelessWidget {
   /// Values currently selected.
   final Set<T> selected;
 
-  /// Builds the glyph for one value.
-  final Widget Function(T) glyphOf;
+  /// Builds the glyph for one value. [color] is set for a selected chip, whose
+  /// filled background the value's own colour does not read on.
+  final Widget Function(T value, {Color? color}) glyphOf;
 
   /// Called with the tapped value.
   final ValueChanged<T> onTap;
@@ -75,6 +81,9 @@ class GlyphChips<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onSelected = Theme.of(context).colorScheme.onPrimary;
+    Widget glyph(T v) =>
+        glyphOf(v, color: selected.contains(v) ? onSelected : null);
     return Row(
       children: [
         Icon(heading, semanticLabel: semanticLabel),
@@ -86,13 +95,13 @@ class GlyphChips<T> extends StatelessWidget {
               for (final v in values)
                 if (multi)
                   FilterChip(
-                    label: glyphOf(v),
+                    label: glyph(v),
                     selected: selected.contains(v),
                     onSelected: (_) => onTap(v),
                   )
                 else
                   ChoiceChip(
-                    label: glyphOf(v),
+                    label: glyph(v),
                     selected: selected.contains(v),
                     onSelected: (_) => onTap(v),
                   ),
