@@ -15,6 +15,7 @@ import 'package:todo/sync/local_backup.dart';
 import 'package:todo/sync/notes_markdown.dart';
 import 'package:todo/ui/capture_screen.dart';
 import 'package:todo/ui/github_mirror_screen.dart';
+import 'package:todo/ui/notes_list_screen.dart';
 import 'package:todo/ui/settings_screen.dart';
 
 import 'fake_note_repository.dart';
@@ -121,7 +122,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300)); // route transition
 
-    expect(find.byIcon(Icons.note), findsOneWidget); // list screen title
+    expect(find.byType(NotesListScreen), findsOneWidget);
   });
 
   testWidgets('changing the priority dropdown updates the saved note', (

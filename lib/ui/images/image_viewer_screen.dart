@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/attachments/image_store_api.dart';
@@ -13,8 +14,8 @@ class ImageViewerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
+    return AppPage(
+      name: 'Image',
       body: InteractiveViewer(
         maxScale: 8,
         child: Center(child: imageFor(source, fit: BoxFit.contain)),

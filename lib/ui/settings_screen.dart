@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show E2ePassphraseButton;
+import 'package:design_system/design_system.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:http/http.dart' as http;
 import 'package:kuhy_credit/kuhy_credit.dart';
@@ -146,23 +147,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.settings, semanticLabel: 'Settings'),
-      ),
+    return AppPage(
+      name: 'Settings',
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           ValueListenableBuilder<AppSettings>(
             valueListenable: widget.appSettings,
-            builder: (context, settings, _) => SwitchListTile(
+            builder: (context, settings, _) => CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               secondary: const Icon(
                 Icons.tune,
                 semanticLabel: 'Enable advanced: priority, status, view modes',
               ),
               value: settings.advancedMode,
-              onChanged: (value) => unawaited(_setAdvancedMode(value)),
+              onChanged: (value) => unawaited(_setAdvancedMode(value!)),
             ),
           ),
           const Divider(),

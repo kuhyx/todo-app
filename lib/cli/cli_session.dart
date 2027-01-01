@@ -11,7 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crdt_sync/crdt_sync.dart';
-import 'package:crdt_sync/crdt_sync_io.dart';
+import 'package:crdt_sync/crdt_sync_io.dart' hide FileCredentialStore;
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:todo/cli/file_credential_store.dart';

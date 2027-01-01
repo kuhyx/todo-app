@@ -3,6 +3,7 @@
 /// Split out of `notes_list_screen.dart` for file size.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/note.dart';
@@ -43,6 +44,7 @@ class NotesListBody extends StatelessWidget {
               isSelected: isSelected,
             )
           : ListView.separated(
+              padding: AppPage.room,
               itemCount: notes.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) => NoteTile(

@@ -123,7 +123,7 @@ void main() {
     await tester.pumpAndSettle(); // save + pop transition back to Settings
     expect(find.byType(SettingsScreen), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton)); // no 'Back' tooltip to find
+    await tester.binding.handlePopRoute(); // Android's own way back
     await tester.pumpAndSettle(); // pop transition back to capture
 
     expect(find.byType(SettingsScreen), findsNothing); // back on capture

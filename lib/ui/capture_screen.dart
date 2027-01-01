@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +20,7 @@ import 'package:todo/sync/open_live_link.dart';
 import 'package:todo/sync/sync_settings.dart';
 import 'package:todo/ui/app_route.dart';
 import 'package:todo/ui/attachment_picking.dart';
-import 'package:todo/ui/capture_app_bar.dart';
+import 'package:todo/ui/capture_actions.dart';
 import 'package:todo/ui/capture_draft.dart';
 import 'package:todo/ui/capture_status.dart';
 import 'package:todo/ui/capture_status_footer.dart';
@@ -60,7 +61,7 @@ class _CaptureScreenState extends State<CaptureScreen>
 
   /// Time of the last local save, shown in the tiny save indicator. A notifier
   /// (not a `setState` field) so a keystroke updates only that one line of text
-  /// instead of rebuilding the AppBar, dropdowns, and editor every character.
+  /// instead of rebuilding the buttons, dropdowns, and editor every character.
 
   /// Priority/status applied to the current draft. Chosen before or during
   /// typing; persisted on the first keystroke and on every later change.
@@ -167,19 +168,22 @@ class _CaptureScreenState extends State<CaptureScreen>
       valueListenable: widget.appSettings,
       builder: (context, settings, _) {
         final advanced = settings.advancedMode;
-        return Scaffold(
-          appBar: CaptureAppBar(
-            repository: widget.repository,
-            advanced: advanced,
-            syncing: _syncing,
-            onNewNote: _saveAndReset,
-            onSync: _sync,
-            onOpenList: _openList,
-            onOpenSettings: _openSettings,
-            onAttachFiles: _attachFiles,
-            attachmentPicking: widget.attachmentPicking,
-            captured: _captures,
-          ),
+        return AppPage(
+          name: 'Capture',
+          actions: [
+            CaptureActions(
+              repository: widget.repository,
+              advanced: advanced,
+              syncing: _syncing,
+              onNewNote: _saveAndReset,
+              onSync: _sync,
+              onOpenList: _openList,
+              onOpenSettings: _openSettings,
+              onAttachFiles: _attachFiles,
+              attachmentPicking: widget.attachmentPicking,
+              captured: _captures,
+            ),
+          ],
           body: _captureBody(advanced: advanced),
         );
       },

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:todo/data/app_settings.dart';
@@ -133,41 +134,39 @@ class _NotesListScreenState extends State<NotesListScreen> {
   @override
   Widget build(BuildContext context) {
     final badgeCount = userFacetCount(_filter);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.note, semanticLabel: 'Notes'),
-        actions: [
-          _selectButton(),
-          // Eye, no label: open = Claude-made notes shown, slashed = hidden.
-          IconButton(
-            tooltip: 'claude',
-            icon: Icon(
-              widget.appSettings.value.showClaudeNotes
-                  ? Icons.visibility
-                  : Icons.visibility_off,
-              semanticLabel: 'Claude notes',
-            ),
-            onPressed: _toggleClaudeNotes,
+    return AppPage(
+      name: 'Notes',
+      actions: [
+        _selectButton(),
+        // Eye, no label: open = Claude-made notes shown, slashed = hidden.
+        IconButton(
+          tooltip: 'claude',
+          icon: Icon(
+            widget.appSettings.value.showClaudeNotes
+                ? Icons.visibility
+                : Icons.visibility_off,
+            semanticLabel: 'Claude notes',
           ),
-          _sortButton(),
-          // Filter icon with a badge counting user-applied facets. The
-          // trailing padding + inward offset keep the badge from being
-          // clipped at the screen edge.
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Badge(
-              isLabelVisible: badgeCount > 0,
-              label: Text('$badgeCount'),
-              offset: const Offset(-8, 4),
-              child: IconButton(
-                tooltip: 'filter',
-                icon: const Icon(Icons.filter_list, semanticLabel: 'Filter'),
-                onPressed: _openFilters,
-              ),
+          onPressed: _toggleClaudeNotes,
+        ),
+        _sortButton(),
+        // Filter icon with a badge counting user-applied facets. The
+        // trailing padding + inward offset keep the badge from being
+        // clipped at the screen edge.
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Badge(
+            isLabelVisible: badgeCount > 0,
+            label: Text('$badgeCount'),
+            offset: const Offset(-8, 4),
+            child: IconButton(
+              tooltip: 'filter',
+              icon: const Icon(Icons.filter_list, semanticLabel: 'Filter'),
+              onPressed: _openFilters,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
       body: Column(
         children: [
           Padding(

@@ -9,6 +9,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -150,10 +151,8 @@ class _CloudImagesScreenState extends State<CloudImagesScreen> {
   @override
   Widget build(BuildContext context) {
     final status = _status;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.cloud_outlined, semanticLabel: 'Cloud images'),
-      ),
+    return AppPage(
+      name: 'Cloud images',
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

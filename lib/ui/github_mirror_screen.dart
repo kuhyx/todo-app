@@ -159,13 +159,8 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(
-          Icons.cloud_sync,
-          semanticLabel: 'Advanced sync (GitHub)',
-        ),
-      ),
+    return AppPage(
+      name: 'Advanced sync (GitHub)',
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

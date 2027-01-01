@@ -45,12 +45,12 @@ void main() {
     return repo;
   }
 
-  testWidgets('opens in Raw with the title in the app bar', (tester) async {
+  testWidgets('opens in Raw; the page is called by its title', (tester) async {
     await pumpDetail(tester, seedNote('# My note\n\n## what\n_why_\n\nbody'));
 
     final raw = tester.widget<TextField>(find.byType(TextField));
     expect(raw.controller!.text, contains('My note'));
-    expect(find.text('My note'), findsOneWidget); // app bar title
+    expect(tester.widget<AppPage>(find.byType(AppPage)).name, 'My note');
   });
 
   testWidgets('changing the priority dropdown persists the note', (

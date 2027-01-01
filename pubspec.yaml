@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.167+1
+version: 1.0.168+1
 
 environment:
   sdk: ^3.12.2
@@ -33,12 +33,12 @@ dependencies:
   crdt_sync:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_dart-v0.14.3
+      ref: crdt_sync_dart-v0.15.0
       path: crdt_sync_dart
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.10.4
+      ref: crdt_sync_flutter-v0.10.5
       path: crdt_sync_flutter
 
   # The following adds the Cupertino Icons font to your application.
@@ -50,7 +50,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.11.0
+      ref: design_system-v0.13.1
       path: design_system
   file_picker: 13.6.3
   file_selector: 1.1.0
@@ -89,7 +89,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.12
+      ref: kuhy-credit-v0.4.18
       path: kuhy_credit/flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; the shared UI
   # packages (design_system, sync_settings_ui) sit on material_ui, so the app
@@ -121,7 +121,7 @@ dependencies:
   sync_settings_ui:
     git:
       url: https://github.com/kuhyx/utils
-      ref: sync_settings_ui-v0.8.11
+      ref: sync_settings_ui-v0.8.15
       path: sync_settings_ui
   url_launcher: 6.3.3
   uuid: 4.7.0

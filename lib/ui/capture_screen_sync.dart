@@ -113,7 +113,7 @@ extension _CaptureSyncBehaviour on _CaptureScreenState {
 
   Widget _composer({required bool advanced}) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16) + AppPage.room,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:todo/data/app_settings.dart';
@@ -93,39 +94,32 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final title = noteTitle(_note.text);
-    return Scaffold(
-      appBar: AppBar(
-        // An untitled note shows no title rather than a written placeholder.
-        title: title.isEmpty ? null : Text(title),
-        actions: [
-          AttachButton(
-            onFiles: _attachFiles,
-            picking: widget.attachmentPicking,
+    return AppPage(
+      // Always a name: AppPage without one is another tree, and the text being
+      // typed would lose its state when its title is cleared.
+      name: title.isEmpty ? 'Note' : title,
+      actions: [
+        AttachButton(onFiles: _attachFiles, picking: widget.attachmentPicking),
+        IconButton(
+          tooltip: 'copy',
+          icon: Icon(
+            _copied ? Icons.check : Icons.copy_all,
+            semanticLabel: 'Copy',
           ),
-          IconButton(
-            tooltip: 'copy',
-            icon: Icon(
-              _copied ? Icons.check : Icons.copy_all,
-              semanticLabel: 'Copy',
-            ),
-            onPressed: _copy,
-          ),
-          IconButton(
-            tooltip: 'delete',
-            icon: const Icon(
-              Icons.delete_outline,
-              semanticLabel: 'Delete note',
-            ),
-            onPressed: _delete,
-          ),
-        ],
-      ),
+          onPressed: _copy,
+        ),
+        IconButton(
+          tooltip: 'delete',
+          icon: const Icon(Icons.delete_outline, semanticLabel: 'Delete note'),
+          onPressed: _delete,
+        ),
+      ],
       body: ImageInputListener(
         onImages: (images, rejected) =>
             unawaited(_attachImages(images, rejected: rejected)),
         onFiles: (files) => unawaited(_attachFiles(files)),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16) + AppPage.room,
           // The same form capture renders, gated on the same setting, so an
           // edited note and a fresh one cannot look different.
           child: ValueListenableBuilder<AppSettings>(

@@ -1,4 +1,4 @@
-/// The capture screen's app bar: note count, and the four actions.
+/// The capture screen's buttons and note count.
 ///
 /// Split out of `capture_screen.dart` for file size. Callback-only — the
 /// screen still owns every action; this just lays the row out.
@@ -15,10 +15,10 @@ import 'package:todo/site_app.dart';
 import 'package:todo/ui/attachment_picking.dart';
 import 'package:todo/ui/capture_confirm_mark.dart';
 
-/// App bar for the capture screen.
-class CaptureAppBar extends StatelessWidget implements PreferredSizeWidget {
-  /// Creates the capture screen's app bar.
-  const CaptureAppBar({
+/// The buttons of the capture screen, in its bottom corner.
+class CaptureActions extends StatelessWidget {
+  /// Creates the capture screen's buttons.
+  const CaptureActions({
     required this.repository,
     required this.advanced,
     required this.syncing,
@@ -63,12 +63,10 @@ class CaptureAppBar extends StatelessWidget implements PreferredSizeWidget {
   final AttachmentPicking? attachmentPicking;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-
-  @override
   Widget build(BuildContext context) {
-    return AppBar(
-      actions: [
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
         // TEMPORARY: forces continuous frame production so raster cost
         // can be sampled at each window size. Armed by
         // TODO_FRAME_STATS=1, which is never set under the test
@@ -77,7 +75,7 @@ class CaptureAppBar extends StatelessWidget implements PreferredSizeWidget {
         if (frameStatsEnabled)
           const Padding(
             padding: EdgeInsets.only(right: 8),
-            child: Center(child: AppProgress.small()),
+            child: AppProgress.small(),
           ),
         // coverage:ignore-end
         // Not gated on advanced mode: attaching is basic capture.
@@ -112,7 +110,7 @@ class CaptureAppBar extends StatelessWidget implements PreferredSizeWidget {
             final count = snapshot.data ?? 0;
             return Padding(
               padding: const EdgeInsets.only(right: 4),
-              child: Center(child: Text('$count')),
+              child: Text('$count'),
             );
           },
         ),
