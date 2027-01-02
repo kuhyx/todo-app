@@ -184,11 +184,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.14.5"
-      resolved-ref: aebe4ae3829a2cfacfa71020b307734960181814
+      ref: "design_system-v0.14.7"
+      resolved-ref: "31b055f9adfbf034191aa2243bdaf23b759ffd27"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.14.5"
+    version: "0.14.7"
   dev_build:
     dependency: transitive
     description:
@@ -446,11 +446,11 @@ packages:
     dependency: "direct main"
     description:
       path: github_device_auth
-      ref: "github_device_auth-v0.5.5"
-      resolved-ref: aebe4ae3829a2cfacfa71020b307734960181814
+      ref: "github_device_auth-v0.5.7"
+      resolved-ref: "31b055f9adfbf034191aa2243bdaf23b759ffd27"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.5.5"
+    version: "0.5.7"
   glob:
     dependency: transitive
     description:
@@ -608,11 +608,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.24"
-      resolved-ref: aebe4ae3829a2cfacfa71020b307734960181814
+      ref: "kuhy-credit-v0.4.26"
+      resolved-ref: "31b055f9adfbf034191aa2243bdaf23b759ffd27"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.24"
+    version: "0.4.26"
   leak_tracker:
     dependency: transitive
     description:
@@ -1158,11 +1158,11 @@ packages:
     dependency: "direct main"
     description:
       path: sync_settings_ui
-      ref: "sync_settings_ui-v0.8.21"
-      resolved-ref: aebe4ae3829a2cfacfa71020b307734960181814
+      ref: "sync_settings_ui-v0.8.23"
+      resolved-ref: "31b055f9adfbf034191aa2243bdaf23b759ffd27"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.8.21"
+    version: "0.8.23"
   synchronized:
     dependency: transitive
     description:
